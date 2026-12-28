@@ -33,12 +33,14 @@
     #shop, #settings { position: fixed; inset: 0; background: #090c11; display: none; flex-direction: column; z-index: 75; padding: 14px 18px; gap: 12px; overflow-y: auto; }
     #shop.show, #settings.show { display: flex; }
     .s-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 10px; gap: 8px; }
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; max-width: 780px; width: 100%; }
+    .shop-tabs { display: flex; gap: 6px; margin-bottom: 4px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; max-width: 820px; width: 100%; }
     .w-card { background: #141a24; border: 1px solid rgba(255,255,255,.14); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
     .w-card.eq { border-color: #ff8c1a; }
     .w-card b { font-size: 15px; color: #fff; }
     .w-card small { color: #9aa7ba; font-size: 12px; }
     .w-price { color: #ffae42; font-weight: 800; font-size: 13px; }
+    .skin-swatch { height: 22px; border-radius: 4px; border: 1px solid rgba(255,255,255,.25); }
 
     .s-tabs { display: flex; gap: 6px; }
     .s-tab { padding: 8px 14px; border: 1px solid rgba(255,255,255,.15); background: rgba(22,28,38,.9); color: #a7b4c6; font-size: 11px; font-weight: 800; }
@@ -60,7 +62,7 @@
     .btn.active { background: #ff8c1a; color: #111; border-color: #ff8c1a; }
     #train-bar { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); display: none; gap: 6px; pointer-events: auto; }
     #train-bar.show { display: flex; }
-    #weapons { position: fixed; right: 12px; top: 52px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 280px; justify-content: flex-end; }
+    #weapons { position: fixed; right: 12px; top: 52px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 320px; justify-content: flex-end; }
     #bot-stats { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; }
 
     #cross { position: fixed; left: 50%; top: 50%; width: 16px; height: 16px; transform: translate(-50%,-50%); }
@@ -69,6 +71,15 @@
     #cross::after { top: 7px; left: 0; width: 16px; height: 2px; }
     #hit { position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%) rotate(45deg); border: 2px solid #ff4b4b; opacity: 0; transition: opacity .08s; }
     #hit.on { opacity: 1; }
+
+    #scope { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 12; background: radial-gradient(circle at center, transparent 28%, rgba(0,0,0,.92) 30%, #000 65%); }
+    #scope.on { display: block; }
+    #scope::before, #scope::after { content: ""; position: absolute; background: rgba(56,255,156,.75); }
+    #scope::before { left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+    #scope::after { top: 50%; left: 0; height: 1px; width: 100%; transform: translateY(-50%); }
+    #scope-btn { position: fixed; right: 122px; bottom: 112px; width: 62px; height: 40px; display: none; border: 1.5px solid rgba(56,255,156,.75); background: rgba(15,20,28,.8); color: #38ff9c; font-size: 10px; font-weight: 900; pointer-events: auto; z-index: 15; }
+    #scope-btn.show { display: block; }
+    #scope-btn.active { background: #38ff9c; color: #111; }
 
     .ctrl { position: fixed; pointer-events: auto; transform-origin: center center; }
     #stick { left: 26px; bottom: 26px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.28); }
@@ -115,10 +126,14 @@
   <div id="shop">
     <div class="s-head">
       <div style="display:flex;gap:12px;align-items:center">
-        <div style="font-size:17px;font-weight:900;color:#ff8c1a">МАГАЗИН ОРУЖИЯ</div>
+        <div style="font-size:17px;font-weight:900;color:#ff8c1a">МАГАЗИН</div>
         <div class="pill">МОНЕТЫ <span id="coins-shop" class="val">150</span></div>
       </div>
       <button id="close-shop" class="s-btn pri">НАЗАД</button>
+    </div>
+    <div class="shop-tabs">
+      <button id="shop-tab-weapons" class="s-tab active">ОРУЖИЕ</button>
+      <button id="shop-tab-skins" class="s-tab">СКИНЫ</button>
     </div>
     <div id="shop-grid" class="shop-grid"></div>
   </div>
@@ -175,6 +190,8 @@
     </div>
     <div id="cross"></div>
     <div id="hit"></div>
+    <div id="scope"></div>
+    <button id="scope-btn">ЗУМ</button>
     <div id="stick" class="ctrl"><div id="knob"></div></div>
     <button id="jump" class="ctrl">JUMP</button>
     <button id="reload" class="ctrl">R</button>
@@ -186,8 +203,7 @@
     <div id="ov-sub"></div>
     <button id="next-btn" class="s-btn pri">ДАЛЕЕ</button>
   </div>
-
-  <script type="module">
+    <script type="module">
     const errBox = document.getElementById("err");
     const showErr = (m) => { errBox.style.display = "block"; errBox.textContent = "ERR: " + m; };
     window.addEventListener("error", (e) => showErr(`${e.message} @ ${e.lineno}`));
@@ -229,17 +245,33 @@
     const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.045,0.24), new THREE.MeshStandardMaterial({ color: 0xff8c1a })); barrel.position.set(0, 0.03, -0.34);
     const flash = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshBasicMaterial({ color: 0xffc15e })); flash.position.set(0, 0.03, -0.52); flash.visible = false;
     gunGroup.add(body, barrel, flash); camera.add(gunGroup); scene.add(camera);
-        const weapons = {
+
+    const weapons = {
+      knife: { name: "KNIFE", mag: 1, ammo: 1, dmg: 100, headMult: 1, rate: 0.45, spread: 0, recoil: 0, kick: 0.14, reload: 0, auto: false, melee: true, range: 3.4, color: 0x38ff9c, price: 0, desc: "Ближний бой · 100 урона" },
       ak: { name: "AK-12", mag: 30, ammo: 30, dmg: 34, headMult: 1.8, rate: 0.12, spread: 0.025, recoil: 0.02, kick: 0.11, reload: 1100, auto: true, color: 0xff8c1a, price: 0, desc: "30 патр · 34 тело / 61 голова" },
       pistol: { name: "G22", mag: 15, ammo: 15, dmg: 45, headMult: 1.8, rate: 0.22, spread: 0.01, recoil: 0.015, kick: 0.08, reload: 850, auto: false, color: 0xffb35c, price: 0, desc: "15 патр · 45 тело / 81 голова" },
-      minigun: { name: "MINIGUN", mag: 100, ammo: 100, dmg: 5, headMult: 4, rate: 0.055, spread: 0.045, recoil: 0.008, kick: 0.04, reload: 2200, auto: true, color: 0x38ff9c, price: 100, desc: "100 патр · 5 тело / 20 голова" }
+      minigun: { name: "MINIGUN", mag: 100, ammo: 100, dmg: 10, headMult: 4, rate: 0.055, spread: 0.045, recoil: 0.008, kick: 0.04, reload: 2200, auto: true, color: 0x38ff9c, price: 100, desc: "100 патр · 10 тело / 40 голова" },
+      awm: { name: "AWM", mag: 10, ammo: 10, dmg: 100, headMult: 1, rate: 0.95, spread: 0.002, recoil: 0.045, kick: 0.2, reload: 1600, auto: false, scope: true, color: 0x5ce1ff, price: 180, desc: "10 патр · 100 урона · Прицел" }
+    };
+
+    const skins = {
+      default: { name: "STANDARD", price: 0, body: 0x22262e, barrel: null, desc: "Заводской цвет" },
+      magma: { name: "MAGMA", price: 80, body: 0x3b1212, barrel: 0xff5500, desc: "Огненный корпус" },
+      neon: { name: "NEON VOID", price: 120, body: 0x1b0f30, barrel: 0xe100ff, desc: "Фиолетовый стиль" },
+      gold: { name: "GOLD RUSH", price: 200, body: 0x5c460c, barrel: 0xffd000, desc: "Золотой металл" },
+      arctic: { name: "ARCTIC", price: 90, body: 0x2f3b4a, barrel: 0x7be0ff, desc: "Ледяной скин" }
     };
 
     let coins = Number(localStorage.getItem("ms_coins") || 150);
-    let owned = JSON.parse(localStorage.getItem("ms_owned") || '["ak","pistol"]');
+    let owned = JSON.parse(localStorage.getItem("ms_owned") || '["knife","ak","pistol"]');
+    if (!owned.includes("knife")) owned.unshift("knife");
+    let ownedSkins = JSON.parse(localStorage.getItem("ms_skins") || '["default"]');
+    let equippedSkins = JSON.parse(localStorage.getItem("ms_eq_skins") || "{}");
+    let shopTab = "weapons", scoped = false;
+
     let wKey = "ak", reloading = false, reloadId = null, cd = 0, recoil = 0, flashT = 0;
     let yaw = 0, pitch = 0, velY = 0, grounded = true, hp = 100, kills = 0, round = 1, ended = true;
-    let inMenu = true, mode = "bots", trainMove = false;
+    let inMenu = true, mode = "bots", trainMove = false, editingHud = false;
     const eye = 1.72, pPos = new THREE.Vector3(0, eye, 11), move = { x: 0, y: 0 };
 
     const hpEl = document.getElementById("hp"), roundEl = document.getElementById("round"), killsEl = document.getElementById("kills");
@@ -249,13 +281,26 @@
     const trainBar = document.getElementById("train-bar"), trStatic = document.getElementById("tr-static"), trMove = document.getElementById("tr-move");
     const coinsMenu = document.getElementById("coins-menu"), coinsShop = document.getElementById("coins-shop"), coinsHud = document.getElementById("coins-hud");
     const shopEl = document.getElementById("shop"), shopGrid = document.getElementById("shop-grid");
+    const scopeEl = document.getElementById("scope"), scopeBtn = document.getElementById("scope-btn");
 
     const curW = () => weapons[wKey];
     const saveEcon = () => {
       localStorage.setItem("ms_coins", String(coins));
       localStorage.setItem("ms_owned", JSON.stringify(owned));
+      localStorage.setItem("ms_skins", JSON.stringify(ownedSkins));
+      localStorage.setItem("ms_eq_skins", JSON.stringify(equippedSkins));
       coinsMenu.textContent = coins; coinsShop.textContent = coins; coinsHud.textContent = coins;
     };
+
+    function setScope(on) {
+      scoped = on && !!curW().scope && !inMenu && !ended && !editingHud;
+      camera.fov = scoped ? 32 : 76;
+      camera.updateProjectionMatrix();
+      scopeEl.classList.toggle("on", scoped);
+      scopeBtn.classList.toggle("active", scoped);
+      gunGroup.visible = !scoped;
+    }
+    scopeBtn.addEventListener("click", () => setScope(!scoped));
 
     function renderWeaponButtons() {
       weaponsBar.innerHTML = "";
@@ -271,25 +316,45 @@
 
     function renderShop() {
       shopGrid.innerHTML = "";
-      for (const [k, w] of Object.entries(weapons)) {
-        const has = owned.includes(k);
-        const card = document.createElement("div");
-        card.className = "w-card" + (wKey === k ? " eq" : "");
-        card.innerHTML = `<b>${w.name}</b><small>${w.desc}</small><div class="w-price">${has ? "КУПЛЕНО" : w.price + " монет"}</div>`;
-        const btn = document.createElement("button");
-        btn.className = "s-btn" + (has && wKey !== k ? " pri" : (!has && coins >= w.price ? " pri" : ""));
-        btn.textContent = has ? (wKey === k ? "В РУКАХ" : "ВЫБРАТЬ") : "КУПИТЬ";
-        btn.addEventListener("click", () => {
-          if (has) { wKey = k; hud(); renderShop(); return; }
-          if (coins >= w.price) {
-            coins -= w.price; owned.push(k); wKey = k;
-            saveEcon(); hud(); renderShop();
-          }
-        });
-        card.appendChild(btn);
-        shopGrid.appendChild(card);
+      document.getElementById("shop-tab-weapons").classList.toggle("active", shopTab === "weapons");
+      document.getElementById("shop-tab-skins").classList.toggle("active", shopTab === "skins");
+      if (shopTab === "weapons") {
+        for (const [k, w] of Object.entries(weapons)) {
+          const has = k === "knife" || owned.includes(k);
+          const card = document.createElement("div");
+          card.className = "w-card" + (wKey === k ? " eq" : "");
+          card.innerHTML = `<b>${w.name}</b><small>${w.desc}</small><div class="w-price">${has ? "КУПЛЕНО" : w.price + " монет"}</div>`;
+          const btn = document.createElement("button");
+          btn.className = "s-btn" + (has && wKey !== k ? " pri" : (!has && coins >= w.price ? " pri" : ""));
+          btn.textContent = has ? (wKey === k ? "В РУКАХ" : "ВЫБРАТЬ") : "КУПИТЬ";
+          btn.addEventListener("click", () => {
+            if (has) { wKey = k; hud(); renderShop(); return; }
+            if (coins >= w.price) { coins -= w.price; owned.push(k); wKey = k; saveEcon(); hud(); renderShop(); }
+          });
+          card.appendChild(btn); shopGrid.appendChild(card);
+        }
+      } else {
+        const curSkin = equippedSkins[wKey] || "default";
+        for (const [sk, s] of Object.entries(skins)) {
+          const has = ownedSkins.includes(sk);
+          const bCol = "#" + (s.barrel ?? curW().color).toString(16).padStart(6, "0");
+          const cCol = "#" + s.body.toString(16).padStart(6, "0");
+          const card = document.createElement("div");
+          card.className = "w-card" + (curSkin === sk ? " eq" : "");
+          card.innerHTML = `<b>${s.name}</b><div class="skin-swatch" style="background:linear-gradient(90deg,${cCol} 55%,${bCol} 55%)"></div><small>${weapons[wKey].name} · ${s.desc}</small><div class="w-price">${has ? "КУПЛЕНО" : s.price + " монет"}</div>`;
+          const btn = document.createElement("button");
+          btn.className = "s-btn" + (has && curSkin !== sk ? " pri" : (!has && coins >= s.price ? " pri" : ""));
+          btn.textContent = has ? (curSkin === sk ? "НАДЕТО" : "НАДЕТЬ") : "КУПИТЬ";
+          btn.addEventListener("click", () => {
+            if (has) { equippedSkins[wKey] = sk; saveEcon(); hud(); renderShop(); return; }
+            if (coins >= s.price) { coins -= s.price; ownedSkins.push(sk); equippedSkins[wKey] = sk; saveEcon(); hud(); renderShop(); }
+          });
+          card.appendChild(btn); shopGrid.appendChild(card);
+        }
       }
     }
+    document.getElementById("shop-tab-weapons").addEventListener("click", () => { shopTab = "weapons"; renderShop(); });
+    document.getElementById("shop-tab-skins").addEventListener("click", () => { shopTab = "skins"; renderShop(); });
 
     function hud() {
       const w = curW();
@@ -297,22 +362,25 @@
       roundEl.textContent = mode === "training" ? "ТР" : round;
       killsEl.textContent = kills;
       wnameEl.textContent = w.name;
-      ammoEl.textContent = reloading ? "..." : (mode === "training" ? "∞" : `${w.ammo}/${w.mag}`);
-      barrel.material.color.setHex(w.color);
+      ammoEl.textContent = reloading ? "..." : (w.melee || mode === "training" ? "∞" : `${w.ammo}/${w.mag}`);
+      const activeSkin = skins[equippedSkins[wKey] || "default"] || skins.default;
+      body.material.color.setHex(activeSkin.body);
+      barrel.material.color.setHex(activeSkin.barrel ?? w.color);
+      scopeBtn.classList.toggle("show", !!w.scope && !inMenu && !editingHud);
       trainBar.classList.toggle("show", mode === "training" && !inMenu && !editingHud);
       renderWeaponButtons();
       saveEcon();
     }
-
-    function switchW(k) {
+          function switchW(k) {
       if (k === wKey || ended || inMenu || editingHud) return;
-      if (mode !== "training" && !owned.includes(k)) return;
-      clearTimeout(reloadId); reloading = false; wKey = k; cd = 0.08; hud();
+      if (mode !== "training" && k !== "knife" && !owned.includes(k)) return;
+      clearTimeout(reloadId); reloading = false; wKey = k; cd = 0.08;
+      setScope(false); hud();
     }
 
     function reloadW() {
       const w = curW();
-      if (reloading || ended || inMenu || editingHud || mode === "training" || w.ammo >= w.mag) return;
+      if (reloading || ended || inMenu || editingHud || w.melee || mode === "training" || w.ammo >= w.mag) return;
       reloading = true; hud();
       reloadId = setTimeout(() => { w.ammo = w.mag; reloading = false; hud(); }, w.reload);
     }
@@ -348,8 +416,7 @@
         const dx = pos.x - cx, dz = pos.z - cz, d2 = dx * dx + dz * dz;
         if (d2 < r * r) {
           const d = Math.sqrt(d2) || 0.001;
-          pos.x += (dx / d) * (r - d);
-          pos.z += (dz / d) * (r - d);
+          pos.x += (dx / d) * (r - d); pos.z += (dz / d) * (r - d);
         }
       }
     }
@@ -371,9 +438,7 @@
       }
     }, { passive: true });
     const endStick = (e) => {
-      for (const t of e.changedTouches) if (t.identifier === stickId) {
-        stickId = null; move.x = 0; move.y = 0; knob.style.transform = "translate(0,0)";
-      }
+      for (const t of e.changedTouches) if (t.identifier === stickId) { stickId = null; move.x = 0; move.y = 0; knob.style.transform = "translate(0,0)"; }
     };
     window.addEventListener("touchend", endStick); window.addEventListener("touchcancel", endStick);
 
@@ -382,11 +447,11 @@
     let fireAimEnabled = localStorage.getItem("ms_fire_aim") !== "0";
     let hudScale = Number(localStorage.getItem("ms_scale") || 1);
     let hudAlpha = Number(localStorage.getItem("ms_alpha") || 0.95);
-    let editingHud = false;
 
     function applyLookDelta(dx, dy) {
-      yaw -= dx * lookSens;
-      pitch = Math.max(-1.25, Math.min(1.25, pitch - dy * lookSens));
+      const mult = scoped ? 0.45 : 1;
+      yaw -= dx * lookSens * mult;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch - dy * lookSens * mult));
     }
 
     renderer.domElement.addEventListener("touchstart", (e) => {
@@ -426,11 +491,7 @@
       for (const el of hudTargets) {
         el.style.opacity = String(hudAlpha);
         const p = savedLayout[el.id];
-        if (p) {
-          el.style.left = p.left;
-          el.style.top = Math.max(66, parseFloat(p.top)) + "px";
-          el.style.right = "auto"; el.style.bottom = "auto";
-        }
+        if (p) { el.style.left = p.left; el.style.top = Math.max(66, parseFloat(p.top)) + "px"; el.style.right = "auto"; el.style.bottom = "auto"; }
         el.style.transform = `scale(${hudScale})`;
       }
     }
@@ -471,12 +532,11 @@
     document.querySelectorAll(".s-tab").forEach((tab) => tab.addEventListener("click", () => {
       document.querySelectorAll(".s-tab").forEach((t) => t.classList.remove("active"));
       document.querySelectorAll(".s-pane").forEach((p) => p.classList.remove("active"));
-      tab.classList.add("active");
-      document.getElementById("pane-" + tab.dataset.tab).classList.add("active");
+      tab.classList.add("active"); document.getElementById("pane-" + tab.dataset.tab).classList.add("active");
     }));
 
-    const openSettings = () => { settingsEl.classList.add("show"); document.body.classList.add("in-settings"); };
-    const openShop = () => { renderShop(); shopEl.classList.add("show"); document.body.classList.add("in-shop"); };
+    const openSettings = () => { setScope(false); settingsEl.classList.add("show"); document.body.classList.add("in-settings"); };
+    const openShop = () => { setScope(false); renderShop(); shopEl.classList.add("show"); document.body.classList.add("in-shop"); };
     document.getElementById("open-settings-menu").addEventListener("click", openSettings);
     document.getElementById("set-btn").addEventListener("click", openSettings);
     document.getElementById("open-shop-menu").addEventListener("click", openShop);
@@ -490,12 +550,9 @@
     fireAimToggle.addEventListener("change", () => { fireAimEnabled = fireAimToggle.checked; });
 
     document.getElementById("edit-hud-btn").addEventListener("click", () => {
-      editingHud = true;
-      settingsEl.classList.remove("show");
-      document.body.classList.remove("in-settings", "in-menu");
-      menuEl.classList.remove("show");
-      document.body.classList.add("edit-hud");
-      trainBar.classList.remove("show");
+      editingHud = true; setScope(false); settingsEl.classList.remove("show");
+      document.body.classList.remove("in-settings", "in-menu"); menuEl.classList.remove("show");
+      document.body.classList.add("edit-hud"); trainBar.classList.remove("show");
     });
     document.getElementById("done-edit-btn").addEventListener("click", () => {
       editingHud = false; document.body.classList.remove("edit-hud");
@@ -510,13 +567,9 @@
     });
     document.getElementById("reset-hud-btn").addEventListener("click", () => { localStorage.removeItem("ms_hud"); location.reload(); });
     document.getElementById("close-settings").addEventListener("click", () => {
-      localStorage.setItem("ms_sens", String(lookSens));
-      localStorage.setItem("ms_fire_aim", fireAimEnabled ? "1" : "0");
-      localStorage.setItem("ms_scale", String(hudScale));
-      localStorage.setItem("ms_alpha", String(hudAlpha));
-      localStorage.setItem("ms_dpr", String(renderDpr));
-      settingsEl.classList.remove("show");
-      document.body.classList.remove("in-settings");
+      localStorage.setItem("ms_sens", String(lookSens)); localStorage.setItem("ms_fire_aim", fireAimEnabled ? "1" : "0");
+      localStorage.setItem("ms_scale", String(hudScale)); localStorage.setItem("ms_alpha", String(hudAlpha)); localStorage.setItem("ms_dpr", String(renderDpr));
+      settingsEl.classList.remove("show"); document.body.classList.remove("in-settings"); hud();
     });
 
     const ray = new THREE.Raycaster();
@@ -524,12 +577,14 @@
     function shoot() {
       if (ended || inMenu || editingHud || reloading || cd > 0) return;
       const w = curW();
-      if (mode === "bots" && w.ammo <= 0) { reloadW(); return; }
-      if (mode === "bots") w.ammo--;
+      if (mode === "bots" && !w.melee && w.ammo <= 0) { reloadW(); return; }
+      if (mode === "bots" && !w.melee) w.ammo--;
       cd = w.rate; recoil = Math.min(0.26, recoil + w.kick); pitch = Math.min(1.25, pitch + w.recoil);
-      flash.visible = true; flashT = 0.045; hud();
-      const dir = new THREE.Vector3((Math.random() - 0.5) * w.spread, (Math.random() - 0.5) * w.spread, -1).normalize().applyQuaternion(camera.quaternion);
-      ray.set(camera.position, dir); ray.far = 90;
+      if (!w.melee) { flash.visible = true; flashT = 0.045; }
+      hud();
+      const spread = scoped ? 0 : w.spread;
+      const dir = new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread, -1).normalize().applyQuaternion(camera.quaternion);
+      ray.set(camera.position, dir); ray.far = w.melee ? w.range : 90;
       const hits = ray.intersectObjects(bots.flatMap((b) => [b.hMesh, b.bMesh]), false);
       if (hits.length) {
         const bot = hits[0].object.userData.bot;
@@ -540,7 +595,7 @@
             kills++; if (mode === "bots") coins += 15;
             scene.remove(bot.g); bots.splice(bots.indexOf(bot), 1); hud();
             if (mode === "training") setTimeout(() => { if (!inMenu && mode === "training") spawnBots(); }, 600);
-            else if (!bots.length) { ended = true; holding = false; fireId = null; ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`; ovSub.textContent = `Киллы: ${kills} | Монеты: ${coins}`; overlay.classList.add("show"); }
+            else if (!bots.length) { ended = true; holding = false; fireId = null; setScope(false); ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`; ovSub.textContent = `Киллы: ${kills} | Монеты: ${coins}`; overlay.classList.add("show"); }
           }
         }
       }
@@ -551,12 +606,11 @@
     const toggleFs = async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {} };
     document.getElementById("fs").addEventListener("click", toggleFs);
     document.getElementById("fs-menu").addEventListener("click", toggleFs);
-
     trStatic.addEventListener("click", () => { trainMove = false; trStatic.classList.add("active"); trMove.classList.remove("active"); });
     trMove.addEventListener("click", () => { trainMove = true; trMove.classList.add("active"); trStatic.classList.remove("active"); });
 
     function startRound(n) {
-      round = n; hp = 100; ended = false; holding = false; fireId = null; reloading = false; clearTimeout(reloadId);
+      round = n; hp = 100; ended = false; holding = false; fireId = null; reloading = false; clearTimeout(reloadId); setScope(false);
       for (const k in weapons) weapons[k].ammo = weapons[k].mag;
       pPos.set(0, eye, 11); velY = 0; grounded = true; yaw = 0; pitch = 0;
       overlay.classList.remove("show"); spawnBots(); hud();
@@ -572,14 +626,12 @@
     }));
     document.getElementById("play-btn").addEventListener("click", () => {
       mode = selectedMode; inMenu = false; kills = 0;
-      if (mode !== "training" && !owned.includes(wKey)) wKey = "ak";
-      menuEl.classList.remove("show"); document.body.classList.remove("in-menu");
-      startRound(1);
+      if (mode !== "training" && wKey !== "knife" && !owned.includes(wKey)) wKey = "ak";
+      menuEl.classList.remove("show"); document.body.classList.remove("in-menu"); startRound(1);
     });
     document.getElementById("menu-btn").addEventListener("click", () => {
-      inMenu = true; ended = true; holding = false; fireId = null;
-      overlay.classList.remove("show"); hud();
-      menuEl.classList.add("show"); document.body.classList.add("in-menu");
+      inMenu = true; ended = true; holding = false; fireId = null; setScope(false);
+      overlay.classList.remove("show"); hud(); menuEl.classList.add("show"); document.body.classList.add("in-menu");
     });
 
     setLoad(100, "Готово");
@@ -590,58 +642,44 @@
 
     function loop() {
       requestAnimationFrame(loop);
-            const dt = Math.min(clock.getDelta(), 0.05);
+      const dt = Math.min(clock.getDelta(), 0.05);
       if (cd > 0) cd -= dt;
       if (flashT > 0 && (flashT -= dt) <= 0) flash.visible = false;
       recoil = Math.max(0, recoil - dt * 0.75);
       if (holding && curW().auto && !ended && !inMenu && !editingHud) shoot();
-
       if (!ended && !inMenu && !editingHud) {
         const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
         const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-        pPos.addScaledVector(fwd, -move.y * 7.5 * dt);
-        pPos.addScaledVector(right, move.x * 7.5 * dt);
+        pPos.addScaledVector(fwd, -move.y * 7.5 * dt); pPos.addScaledVector(right, move.x * 7.5 * dt);
         velY -= 19.5 * dt; pPos.y += velY * dt;
         if (pPos.y <= eye) { pPos.y = eye; velY = 0; grounded = true; }
         collide(pPos, 0.65);
-
         for (const bot of bots) {
-          const canMove = mode === "bots" || trainMove;
-          if (canMove) {
+          if (mode === "bots" || trainMove) {
             bot.tMove -= dt;
             if (bot.tMove <= 0) { bot.dir *= -1; bot.tMove = 1.2 + Math.random() * 1.5; }
             const toP = new THREE.Vector3(pPos.x - bot.g.position.x, 0, pPos.z - bot.g.position.z);
             const dist = toP.length() || 0.001; toP.divideScalar(dist);
             const st = new THREE.Vector3(-toP.z * bot.dir, 0, toP.x * bot.dir);
-            bot.g.position.addScaledVector(st, 2.8 * dt);
-            collide(bot.g.position, 0.72);
-            bot.g.lookAt(pPos.x, bot.g.position.y, pPos.z);
-            bot.tFire -= dt;
+            bot.g.position.addScaledVector(st, 2.8 * dt); collide(bot.g.position, 0.72);
+            bot.g.lookAt(pPos.x, bot.g.position.y, pPos.z); bot.tFire -= dt;
             if (bot.tFire <= 0) {
               bot.tFire = 1.1 + Math.random() * 0.8;
               if (mode === "bots" && dist < 26 && Math.random() < 0.45) {
                 hp -= 8; hud();
-                if (hp <= 0 && !ended) { hp = 0; ended = true; holding = false; fireId = null; ovTitle.textContent = "ТЫ ПОГИБ"; ovSub.textContent = `Раунд ${round} | Киллы: ${kills}`; overlay.classList.add("show"); }
+                if (hp <= 0 && !ended) { hp = 0; ended = true; holding = false; fireId = null; setScope(false); ovTitle.textContent = "ТЫ ПОГИБ"; ovSub.textContent = `Раунд ${round} | Киллы: ${kills}`; overlay.classList.add("show"); }
               }
             }
-          } else {
-            bot.g.lookAt(pPos.x, bot.g.position.y, pPos.z);
-          }
+          } else bot.g.lookAt(pPos.x, bot.g.position.y, pPos.z);
         }
       }
-
-      camera.position.copy(pPos);
-      camera.rotation.order = "YXZ"; camera.rotation.y = yaw; camera.rotation.x = pitch;
-      gunGroup.position.set(0.28, -0.25, -0.52 + recoil);
-      gunGroup.rotation.x = recoil * 0.45;
+      camera.position.copy(pPos); camera.rotation.order = "YXZ"; camera.rotation.y = yaw; camera.rotation.x = pitch;
+      gunGroup.position.set(0.28, -0.25, -0.52 + recoil); gunGroup.rotation.x = recoil * 0.45;
       renderer.render(scene, camera);
     }
     loop();
 
-    addEventListener("resize", () => {
-      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    });
+    addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
   </script>
 </body>
 </html>
