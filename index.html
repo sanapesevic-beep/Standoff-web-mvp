@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>FPS MVP</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #120c1d; touch-action: none; font-family: system-ui, sans-serif; color: #fff; }
+    #hud { position: fixed; inset: 0; pointer-events: none; }
+    #crosshair { position: fixed; left: 50%; top: 50%; width: 14px; height: 14px; transform: translate(-50%,-50%); border: 2px solid rgba(225,0,255,.9); border-radius: 50%; }
+    #stats { position: fixed; top: 12px; left: 12px; background: rgba(0,0,0,.5); padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+    #stick { position: fixed; left: 24px; bottom: 24px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); pointer-events: auto; }
+    #knob { position: absolute; left: 36px; top: 36px; width: 48px; height: 48px; border-radius: 50%; background: rgba(157,0,255,.75); }
+    #fire { position: fixed; right: 24px; bottom: 34px; width: 84px; height: 84px; border-radius: 50%; border: none; background: #9d00ff; color: #fff; font-weight: 700; pointer-events: auto; }
+    #reload { position: fixed; right: 122px; bottom: 52px; padding: 10px 14px; border-radius: 10px; border: none; background: rgba(255,255,255,.18); color: #fff; pointer-events: auto; }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div id="stats">HP: <span id="hp">100</span> | Киллы: <span id="kills">0</span> | Патроны: <span id="ammo">30</span>/30</div>
+    <div id="crosshair"></div>
+    <div id="stick"><div id="knob"></div></div>
+    <button id="reload">R</button>
+    <button id="fire">ОГОНЬ</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x160f24);
+    const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 120);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dir = new THREE.DirectionalLight(0xe100ff, 1.1);
+    dir.position.set(10, 20, 10);
+    scene.add(dir);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({ color: 0x261b3d, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const obstacles = [];
+    const boxGeo = new THREE.BoxGeometry(3, 3, 3);
+    const boxMat = new THREE.MeshStandardMaterial({ color: 0x3b295e });
+    [[-6, 1.5, -6], [6, 1.5, -8], [0, 1.5, -14], [-8, 1.5, 4]].forEach(([x, y, z]) => {
+      const m = new THREE.Mesh(boxGeo, boxMat);
+      m.position.set(x, y, z);
+      scene.add(m);
+      obstacles.push(m);
+    });
+
+    const targets = [];
+    function spawnTarget() {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 2, 1.1),
+        new THREE.MeshStandardMaterial({ color: 0xff3b7f })
+      );
+      m.position.set((Math.random() - 0.5) * 20, 1, -6 - Math.random() * 14);
+      m.userData.hp = 100;
+      scene.add(m);
+      targets.push(m);
+    }
+    for (let i = 0; i < 4; i++) spawnTarget();
+
+    let yaw = 0, pitch = 0, hp = 100, kills = 0, ammo = 30, reloading = false;
+    const playerPos = new THREE.Vector3(0, 1.7, 8);
+    const move = { x: 0, y: 0 };
+
+    // Джойстик
+    const stick = document.getElementById("stick");
+    const knob = document.getElementById("knob");
+    let stickId = null, origin = { x: 0, y: 0 };
+    stick.addEventListener("touchstart", e => {
+      const t = e.changedTouches[0];
+      stickId = t.identifier;
+      const r = stick.getBoundingClientRect();
+      origin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, { passive: true });
+    window.addEventListener("touchmove", e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === stickId) {
+          const dx = Math.max(-42, Math.min(42, t.clientX - origin.x));
+          const dy = Math.max(-42, Math.min(42, t.clientY - origin.y));
+          knob.style.transform = `translate(${dx}px,${dy}px)`;
+          move.x = dx / 42;
+          move.y = dy / 42;
+        }
+      }
+    }, { passive: true });
+    const resetStick = e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === stickId) {
+          stickId = null; move.x = 0; move.y = 0;
+          knob.style.transform = "translate(0,0)";
+        }
+      }
+    };
+    window.addEventListener("touchend", resetStick);
+    window.addEventListener("touchcancel", resetStick);
+
+    // Обзор правой частью экрана
+    let lookId = null, lastLook = { x: 0, y: 0 };
+    renderer.domElement.addEventListener("touchstart", e => {
+      for (const t of e.changedTouches) {
+        if (t.clientX > innerWidth * 0.35 && lookId === null) {
+          lookId = t.identifier;
+          lastLook = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: true });
+    renderer.domElement.addEventListener("touchmove", e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookId) {
+          yaw -= (t.clientX - lastLook.x) * 0.006;
+          pitch = Math.max(-1.2, Math.min(1.2, pitch - (t.clientY - lastLook.y) * 0.006));
+          lastLook = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: true });
+    const endLook = e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; };
+    renderer.domElement.addEventListener("touchend", endLook);
+    renderer.domElement.addEventListener("touchcancel", endLook);
+
+    const raycaster = new THREE.Raycaster();
+    const hpEl = document.getElementById("hp");
+    const killsEl = document.getElementById("kills");
+    const ammoEl = document.getElementById("ammo");
+
+    function shoot() {
+      if (reloading || ammo <= 0) return;
+      ammo--;
+      ammoEl.textContent = ammo;
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+      const hits = raycaster.intersectObjects(targets, false);
+      if (hits.length) {
+        const obj = hits[0].object;
+        obj.userData.hp -= 35;
+        if (obj.userData.hp <= 0) {
+          scene.remove(obj);
+          targets.splice(targets.indexOf(obj), 1);
+          kills++;
+          killsEl.textContent = kills;
+          spawnTarget();
+        }
+      }
+    }
+
+    document.getElementById("fire").addEventListener("pointerdown", shoot);
+    document.getElementById("reload").addEventListener("click", () => {
+      if (reloading || ammo === 30) return;
+      reloading = true;
+      setTimeout(() => { ammo = 30; ammoEl.textContent = ammo; reloading = false; }, 900);
+    });
+
+    const clock = new THREE.Clock();
+    function loop() {
+      requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+      playerPos.addScaledVector(forward, -move.y * 7 * dt);
+      playerPos.addScaledVector(right, move.x * 7 * dt);
+
+      camera.position.copy(playerPos);
+      camera.rotation.order = "YXZ";
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+
+      for (const t of targets) {
+        t.position.x += Math.sin(performance.now() * 0.002 + t.id) * 0.02;
+      }
+
+      hpEl.textContent = hp;
+      renderer.render(scene, camera);
+    }
+    loop();
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>
