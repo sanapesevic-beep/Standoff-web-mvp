@@ -6,80 +6,96 @@
   <title>MagmaStrike 3D</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0e0818; color: #f5efff; font-family: system-ui, sans-serif; touch-action: none; }
-    #loader { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #241040, #0c0615 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 100; transition: opacity .35s; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0d12; color: #eef2f7; font-family: system-ui, -apple-system, sans-serif; touch-action: none; }
+
+    /* Загрузка в стиле SO2 */
+    #loader { position: fixed; inset: 0; background: linear-gradient(160deg, #0b0e14 0%, #151b26 55%, #0c1018 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 100; transition: opacity .35s; }
     #loader.hide { opacity: 0; pointer-events: none; }
-    .l-logo { font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 22px #e100ff; }
-    .l-sub { font-size: 12px; letter-spacing: 2px; color: #cfa8ff; opacity: .85; }
-    .l-bar { width: min(320px, 76vw); height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
-    #l-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9d00ff, #e100ff); transition: width .15s linear; }
-    #l-txt { font-size: 12px; color: #b794e8; }
+    .l-logo { font-size: 32px; font-weight: 900; letter-spacing: 5px; color: #fff; text-transform: uppercase; }
+    .l-logo span { color: #ff8c1a; }
+    .l-sub { font-size: 11px; letter-spacing: 3px; color: #8c9bb0; text-transform: uppercase; }
+    .l-bar { width: min(340px, 78vw); height: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+    #l-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff6a00, #ffae42); transition: width .15s linear; }
+    #l-txt { font-size: 11px; color: #9aa7ba; letter-spacing: 1px; }
 
-    #menu { position: fixed; inset: 0; background: linear-gradient(120deg, rgba(14,8,24,.92), rgba(28,12,48,.78)); display: none; flex-direction: column; justify-content: space-between; padding: 18px 22px; z-index: 60; }
+    /* Лобби */
+    #menu { position: fixed; inset: 0; background: linear-gradient(125deg, rgba(10,13,19,.94) 0%, rgba(18,24,35,.82) 100%); display: none; flex-direction: column; justify-content: space-between; padding: 16px 20px; z-index: 60; }
     #menu.show { display: flex; }
-    .m-top { display: flex; justify-content: space-between; align-items: center; }
-    .m-brand { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #e100ff; }
-    .m-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-    .mode-cards { display: flex; gap: 10px; flex-wrap: wrap; }
-    .mode-card { min-width: 150px; padding: 12px 14px; border-radius: 12px; background: rgba(20,11,36,.86); border: 1.5px solid rgba(225,0,255,.28); color: #fff; text-align: left; }
-    .mode-card.active { border-color: #e100ff; background: rgba(157,0,255,.25); box-shadow: 0 0 18px rgba(225,0,255,.22); }
-    .mode-card b { display: block; font-size: 14px; margin-bottom: 3px; }
-    .mode-card span { font-size: 11px; color: #cbb2eb; }
-    .play-cta { min-width: 190px; padding: 16px 26px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #9d00ff, #e100ff); color: #fff; font-size: 18px; font-weight: 900; letter-spacing: 1px; box-shadow: 0 6px 24px rgba(225,0,255,.35); }
+    .m-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 10px; }
+    .m-brand { font-size: 20px; font-weight: 900; letter-spacing: 3px; color: #fff; }
+    .m-brand span { color: #ff8c1a; }
+    .m-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+    .mode-cards { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-card { min-width: 155px; padding: 12px 14px; background: rgba(18,23,32,.9); border: 1px solid rgba(255,255,255,.14); border-left: 3px solid transparent; color: #cfd8e3; text-align: left; }
+    .mode-card.active { border-color: rgba(255,140,26,.65); border-left-color: #ff8c1a; background: rgba(34,42,56,.92); color: #fff; }
+    .mode-card b { display: block; font-size: 13px; letter-spacing: .8px; margin-bottom: 3px; }
+    .mode-card span { font-size: 11px; color: #8c9bb0; }
+    .play-cta { min-width: 195px; padding: 15px 28px; border: 0; background: linear-gradient(135deg, #ff7a00, #ffb02e); color: #111; font-size: 17px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 
-    #settings { position: fixed; inset: 0; background: rgba(10,6,18,.95); display: none; flex-direction: column; z-index: 70; padding: 16px; gap: 12px; }
+    /* Настройки */
+    #settings { position: fixed; inset: 0; background: rgba(9,12,17,.97); display: none; flex-direction: column; z-index: 70; padding: 14px 18px; gap: 12px; }
     #settings.show { display: flex; }
-    .s-head { display: flex; justify-content: space-between; align-items: center; }
-    .s-tabs { display: flex; gap: 8px; }
-    .s-tab { padding: 8px 14px; border-radius: 9px; border: 1px solid rgba(225,0,255,.35); background: rgba(25,14,45,.8); color: #d8c2f2; font-size: 12px; font-weight: 800; }
-    .s-tab.active { background: linear-gradient(135deg, #9d00ff, #e100ff); color: #fff; border-color: #fff; }
-    .s-pane { display: none; flex-direction: column; gap: 10px; max-width: 460px; width: 100%; }
+    .s-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 10px; }
+    .s-tabs { display: flex; gap: 6px; }
+    .s-tab { padding: 8px 14px; border: 1px solid rgba(255,255,255,.15); background: rgba(22,28,38,.9); color: #a7b4c6; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+    .s-tab.active { background: #ff8c1a; color: #111; border-color: #ff8c1a; }
+    .s-pane { display: none; flex-direction: column; gap: 8px; max-width: 480px; width: 100%; }
     .s-pane.active { display: flex; }
-    .s-row { background: rgba(25,14,45,.9); border: 1px solid rgba(225,0,255,.3); border-radius: 11px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; }
-    .s-row input[type="range"] { width: 150px; accent-color: #e100ff; }
-    .s-btn { padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(225,0,255,.45); background: rgba(25,14,45,.9); color: #fff; font-size: 13px; font-weight: 800; }
-    .s-btn.pri { background: linear-gradient(135deg, #9d00ff, #e100ff); border: 0; }
+    .s-row { background: rgba(22,28,38,.9); border: 1px solid rgba(255,255,255,.1); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; }
+    .s-row input[type="range"] { width: 155px; accent-color: #ff8c1a; }
+    .s-btn { padding: 10px 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(24,30,42,.95); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .8px; }
+    .s-btn.pri { background: #ff8c1a; color: #111; border-color: #ff8c1a; }
 
+    /* Полное скрытие HUD в меню/настройках */
+    body.in-menu #hud, body.in-settings #hud { display: none; }
+
+    /* Боевой HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-    #top { position: fixed; top: 8px; left: 10px; right: 10px; height: 42px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .pill { background: rgba(16,9,28,.75); border: 1px solid rgba(225,0,255,.3); border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800; }
-    .val { color: #e100ff; }
-    .btn { pointer-events: auto; background: rgba(18,10,32,.82); border: 1px solid rgba(225,0,255,.38); color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; }
-    .btn.active { background: linear-gradient(135deg, #9d00ff, #e100ff); border-color: #fff; }
-    #train-bar { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); display: none; gap: 6px; pointer-events: auto; }
+    #top { position: fixed; top: 8px; left: 10px; right: 10px; height: 38px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill { background: rgba(12,16,23,.72); border: 1px solid rgba(255,255,255,.16); padding: 5px 10px; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+    .val { color: #ff9c33; }
+    .btn { pointer-events: auto; background: rgba(15,20,28,.82); border: 1px solid rgba(255,255,255,.2); color: #eef2f7; padding: 6px 10px; font-size: 11px; font-weight: 800; letter-spacing: .6px; }
+    .btn.active { background: #ff8c1a; color: #111; border-color: #ff8c1a; }
+    #train-bar { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); display: none; gap: 6px; pointer-events: auto; }
     #train-bar.show { display: flex; }
-    #bot-stats { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
-    #weapons { position: fixed; right: 12px; top: 56px; display: flex; gap: 6px; }
-    #cross { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%,-50%); border: 2px solid rgba(225,0,255,.9); border-radius: 50%; }
-    #hit { position: fixed; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%,-50%) rotate(45deg); border: 2px solid #ff3b7f; opacity: 0; transition: opacity .09s; }
+    #weapons { position: fixed; right: 12px; top: 52px; display: flex; gap: 6px; }
+    #bot-stats { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; }
+
+    /* Прицел-крест SO2 */
+    #cross { position: fixed; left: 50%; top: 50%; width: 16px; height: 16px; transform: translate(-50%,-50%); }
+    #cross::before, #cross::after { content: ""; position: absolute; background: #38ff9c; }
+    #cross::before { left: 7px; top: 0; width: 2px; height: 16px; }
+    #cross::after { top: 7px; left: 0; width: 16px; height: 2px; }
+    #hit { position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%) rotate(45deg); border: 2px solid #ff4b4b; opacity: 0; transition: opacity .08s; }
     #hit.on { opacity: 1; }
 
+    /* Кнопки управления */
     .ctrl { position: fixed; pointer-events: auto; transform-origin: center center; }
-    #stick { left: 26px; bottom: 26px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255,255,255,.07); border: 1.5px solid rgba(225,0,255,.45); }
-    #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#e100ff,#9d00ff); }
-    #fire { right: 26px; bottom: 28px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: radial-gradient(circle at 35% 30%,#e100ff,#9d00ff); color: #fff; font-weight: 900; font-size: 13px; }
-    #reload { right: 122px; bottom: 48px; width: 52px; height: 52px; border-radius: 13px; border: 1px solid rgba(225,0,255,.42); background: rgba(20,12,36,.82); color: #fff; font-weight: 900; }
-    #jump { right: 36px; bottom: 126px; width: 62px; height: 38px; border-radius: 10px; border: 1px solid rgba(225,0,255,.42); background: rgba(20,12,36,.82); color: #fff; font-size: 11px; font-weight: 800; }
+    #stick { left: 26px; bottom: 26px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.28); }
+    #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.32); border: 1px solid rgba(255,255,255,.55); }
+    #fire { right: 26px; bottom: 28px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,140,26,.9); background: rgba(255,140,26,.28); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .5px; }
+    #reload { right: 122px; bottom: 48px; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); background: rgba(15,20,28,.7); color: #fff; font-weight: 900; font-size: 14px; }
+    #jump { right: 36px; bottom: 126px; width: 62px; height: 40px; border: 1.5px solid rgba(255,255,255,.35); background: rgba(15,20,28,.7); color: #fff; font-size: 11px; font-weight: 800; }
 
-    body.edit-hud .ctrl { outline: 2px dashed #38f2af; }
+    body.edit-hud .ctrl { outline: 2px dashed #38ff9c; }
     #edit-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 8px; z-index: 80; }
     body.edit-hud #edit-bar { display: flex; }
-    #overlay { position: fixed; inset: 0; background: rgba(10,6,18,.84); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 40; pointer-events: auto; }
+    #overlay { position: fixed; inset: 0; background: rgba(9,12,17,.88); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 40; pointer-events: auto; }
     #overlay.show { display: flex; }
-    #err { position: fixed; left: 10px; right: 10px; bottom: 180px; background: rgba(140,0,50,.92); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; display: none; z-index: 90; }
+    #err { position: fixed; left: 10px; right: 10px; bottom: 180px; background: rgba(150,20,20,.94); color: #fff; padding: 8px 10px; font-size: 12px; display: none; z-index: 90; }
   </style>
 </head>
-<body>
+<body class="in-menu">
   <div id="loader">
-    <div class="l-logo">MAGMASTRIKE</div>
-    <div class="l-sub">3D MOBILE EDITION</div>
+    <div class="l-logo">MAGMA<span>STRIKE</span></div>
+    <div class="l-sub">TACTICAL 3D</div>
     <div class="l-bar"><div id="l-fill"></div></div>
-    <div id="l-txt">Инициализация движка...</div>
+    <div id="l-txt">Инициализация...</div>
   </div>
 
   <div id="menu">
     <div class="m-top">
-      <div class="m-brand">MAGMASTRIKE 3D</div>
+      <div class="m-brand">MAGMA<span>STRIKE</span></div>
       <div style="display:flex;gap:8px">
         <button id="open-settings-menu" class="btn">НАСТРОЙКИ</button>
         <button id="fs-menu" class="btn">FS</button>
@@ -87,8 +103,8 @@
     </div>
     <div class="m-bottom">
       <div class="mode-cards">
-        <button class="mode-card active" data-mode="bots"><b>ПРОТИВ БОТОВ</b><span>Раунды и урон</span></button>
-        <button class="mode-card" data-mode="training"><b>ТРЕНИРОВКА</b><span>Цели и аим</span></button>
+        <button class="mode-card active" data-mode="bots"><b>ПРОТИВ БОТОВ</b><span>Раунды · Урон</span></button>
+        <button class="mode-card" data-mode="training"><b>ТРЕНИРОВКА</b><span>Цели · Аим</span></button>
       </div>
       <button id="play-btn" class="play-cta">ИГРАТЬ</button>
     </div>
@@ -96,7 +112,7 @@
 
   <div id="settings">
     <div class="s-head">
-      <div style="font-size:18px;font-weight:900;color:#e100ff">НАСТРОЙКИ</div>
+      <div style="font-size:17px;font-weight:900;letter-spacing:1.5px;color:#ff8c1a">НАСТРОЙКИ</div>
       <button id="close-settings" class="s-btn pri">СОХРАНИТЬ</button>
     </div>
     <div class="s-tabs">
@@ -111,7 +127,7 @@
       <div class="s-row"><span>Качество рендера <span id="dpr-val" class="val">1.5</span></span><input id="dpr-range" type="range" min="10" max="20" value="15" /></div>
     </div>
     <div class="s-pane" id="pane-ctrl">
-      <div class="s-row"><span>Сенса <span id="sens-val" class="val">62</span></span><input id="sens-range" type="range" min="20" max="150" value="62" /></div>
+      <div class="s-row"><span>Чувствительность <span id="sens-val" class="val">62</span></span><input id="sens-range" type="range" min="20" max="150" value="62" /></div>
       <div class="s-row"><span>Размер кнопок <span id="scale-val" class="val">100%</span></span><input id="scale-range" type="range" min="75" max="130" value="100" /></div>
       <div class="s-row"><span>Прозрачность <span id="alpha-val" class="val">95%</span></span><input id="alpha-range" type="range" min="35" max="100" value="95" /></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -139,8 +155,8 @@
       <button id="tr-move" class="btn">ПОДВИЖНЫЕ</button>
     </div>
     <div id="weapons">
-      <button id="w-ak" class="btn active">1 · AK</button>
-      <button id="w-pistol" class="btn">2 · PISTOL</button>
+      <button id="w-ak" class="btn active">1 · AK-12</button>
+      <button id="w-pistol" class="btn">2 · G22</button>
     </div>
     <div id="bot-stats">
       <div class="pill">HP <span id="hp" class="val">100</span></div>
@@ -155,7 +171,7 @@
   </div>
 
   <div id="overlay">
-    <h2 id="ov-title" style="margin:0;color:#e100ff">РАУНД</h2>
+    <h2 id="ov-title" style="margin:0;color:#ff8c1a;letter-spacing:1.5px">РАУНД</h2>
     <div id="ov-sub"></div>
     <button id="next-btn" class="s-btn pri">ДАЛЕЕ</button>
   </div>
@@ -168,14 +184,14 @@
 
     const lFill = document.getElementById("l-fill"), lTxt = document.getElementById("l-txt"), loader = document.getElementById("loader");
     const setLoad = (p, t) => { lFill.style.width = p + "%"; lTxt.textContent = t; };
-    setLoad(25, "Загрузка Three.js...");
+    setLoad(30, "Загрузка Three.js...");
 
     import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
-    setLoad(60, "Построение арены...");
+    setLoad(65, "Загрузка арены...");
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x140c22);
-    scene.fog = new THREE.FogExp2(0x140c22, 0.02);
+    scene.background = new THREE.Color(0x161b24);
+    scene.fog = new THREE.FogExp2(0x161b24, 0.018);
 
     const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 140);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -184,27 +200,27 @@
     renderer.setSize(innerWidth, innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xdcc8ff, 0.85));
-    const sun = new THREE.DirectionalLight(0xe100ff, 1.2); sun.position.set(12, 24, 10); scene.add(sun);
+    scene.add(new THREE.AmbientLight(0xdce4f0, 0.9));
+    const sun = new THREE.DirectionalLight(0xffcf99, 1.15); sun.position.set(14, 26, 10); scene.add(sun);
     const size = 44, half = size / 2;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ color: 0x24183b, roughness: 0.9 }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ color: 0x262d38, roughness: 0.9 }));
     floor.rotation.x = -Math.PI / 2; scene.add(floor);
-    scene.add(new THREE.GridHelper(size, 22, 0x9d00ff, 0x3b2761));
+    scene.add(new THREE.GridHelper(size, 22, 0x455061, 0x313946));
 
-    const obstacles = [], wallMat = new THREE.MeshStandardMaterial({ color: 0x3b2663 });
+    const obstacles = [], wallMat = new THREE.MeshStandardMaterial({ color: 0x3a4352, roughness: 0.85 });
     for (const [x,y,z,w,h,d] of [[0,2.2,-half,size,4.4,1.2],[0,2.2,half,size,4.4,1.2],[-half,2.2,0,1.2,4.4,size],[half,2.2,0,1.2,4.4,size],[-6,1.5,-6,3.2,3,3.2],[6,1.5,-8,3.2,3,3.2],[0,1.5,-14,4.4,3,2.4],[-9,1.5,5,2.8,3,2.8],[9,1.5,4,2.8,3,2.8]]) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), wallMat); m.position.set(x,y,z); scene.add(m); obstacles.push(m);
     }
     const boxes = obstacles.map((m) => new THREE.Box3().setFromObject(m));
 
     const gunGroup = new THREE.Group(); gunGroup.position.set(0.28, -0.25, -0.52);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.13,0.55), new THREE.MeshStandardMaterial({ color: 0x282238, metalness: 0.5, roughness: 0.4 }));
-    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.045,0.24), new THREE.MeshStandardMaterial({ color: 0x9d00ff })); barrel.position.set(0, 0.03, -0.34);
-    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshBasicMaterial({ color: 0xffb84d })); flash.position.set(0, 0.03, -0.52); flash.visible = false;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.13,0.55), new THREE.MeshStandardMaterial({ color: 0x22262e, metalness: 0.5, roughness: 0.4 }));
+    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.045,0.24), new THREE.MeshStandardMaterial({ color: 0xff8c1a })); barrel.position.set(0, 0.03, -0.34);
+    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshBasicMaterial({ color: 0xffc15e })); flash.position.set(0, 0.03, -0.52); flash.visible = false;
     gunGroup.add(body, barrel, flash); camera.add(gunGroup); scene.add(camera);
         const weapons = {
-      ak: { name: "AK-12", mag: 30, ammo: 30, dmg: 34, rate: 0.12, spread: 0.025, recoil: 0.02, kick: 0.11, reload: 1100, auto: true, color: 0x9d00ff },
-      pistol: { name: "G22", mag: 15, ammo: 15, dmg: 45, rate: 0.22, spread: 0.01, recoil: 0.015, kick: 0.08, reload: 850, auto: false, color: 0xe100ff }
+      ak: { name: "AK-12", mag: 30, ammo: 30, dmg: 34, rate: 0.12, spread: 0.025, recoil: 0.02, kick: 0.11, reload: 1100, auto: true, color: 0xff8c1a },
+      pistol: { name: "G22", mag: 15, ammo: 15, dmg: 45, rate: 0.22, spread: 0.01, recoil: 0.015, kick: 0.08, reload: 850, auto: false, color: 0xffb35c }
     };
     let wKey = "ak", reloading = false, reloadId = null, cd = 0, recoil = 0, flashT = 0;
     let yaw = 0, pitch = 0, velY = 0, grounded = true, hp = 100, kills = 0, round = 1, ended = true;
@@ -228,7 +244,7 @@
       wAkBtn.classList.toggle("active", wKey === "ak");
       wPistolBtn.classList.toggle("active", wKey === "pistol");
       barrel.material.color.setHex(w.color);
-      trainBar.classList.toggle("show", mode === "training" && !inMenu);
+      trainBar.classList.toggle("show", mode === "training" && !inMenu && !editingHud);
     }
 
     function switchW(k) {
@@ -251,9 +267,9 @@
       const n = mode === "training" ? 4 : Math.min(5, 3 + Math.floor(round / 2));
       for (let i = 0; i < n; i++) {
         const g = new THREE.Group();
-        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,0.7), new THREE.MeshStandardMaterial({ color: mode === "training" ? 0x38f2af : 0xff3b7f }));
+        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,0.7), new THREE.MeshStandardMaterial({ color: mode === "training" ? 0x38ff9c : 0xd64545 }));
         bMesh.position.y = 0.85;
-        const hMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6), new THREE.MeshStandardMaterial({ color: 0xff9ec2 }));
+        const hMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6), new THREE.MeshStandardMaterial({ color: 0xffa8a8 }));
         hMesh.position.y = 1.95; hMesh.userData.head = true;
         g.add(bMesh, hMesh);
         const [sx, sz] = spawns[i % spawns.length];
@@ -401,7 +417,7 @@
       document.getElementById("pane-" + tab.dataset.tab).classList.add("active");
     }));
 
-    const openSettings = () => settingsEl.classList.add("show");
+    const openSettings = () => { settingsEl.classList.add("show"); document.body.classList.add("in-settings"); };
     document.getElementById("open-settings-menu").addEventListener("click", openSettings);
     document.getElementById("set-btn").addEventListener("click", openSettings);
 
@@ -412,7 +428,13 @@
     fireAimToggle.addEventListener("change", () => { fireAimEnabled = fireAimToggle.checked; });
 
     document.getElementById("edit-hud-btn").addEventListener("click", () => {
-      editingHud = true; settingsEl.classList.remove("show"); menuEl.classList.remove("show"); document.body.classList.add("edit-hud");
+      editingHud = true;
+      settingsEl.classList.remove("show");
+      document.body.classList.remove("in-settings");
+      document.body.classList.remove("in-menu");
+      menuEl.classList.remove("show");
+      document.body.classList.add("edit-hud");
+      trainBar.classList.remove("show");
     });
     document.getElementById("done-edit-btn").addEventListener("click", () => {
       editingHud = false; document.body.classList.remove("edit-hud");
@@ -422,6 +444,8 @@
       }
       localStorage.setItem("ms_hud", JSON.stringify(savedLayout));
       applyHudStyle();
+      if (inMenu) { menuEl.classList.add("show"); document.body.classList.add("in-menu"); }
+      hud();
     });
     document.getElementById("reset-hud-btn").addEventListener("click", () => { localStorage.removeItem("ms_hud"); location.reload(); });
     document.getElementById("close-settings").addEventListener("click", () => {
@@ -431,6 +455,7 @@
       localStorage.setItem("ms_alpha", String(hudAlpha));
       localStorage.setItem("ms_dpr", String(renderDpr));
       settingsEl.classList.remove("show");
+      document.body.classList.remove("in-settings");
     });
 
     const ray = new THREE.Raycaster();
@@ -485,11 +510,19 @@
       document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("active"));
       card.classList.add("active"); selectedMode = card.dataset.mode;
     }));
-    document.getElementById("play-btn").addEventListener("click", () => { mode = selectedMode; inMenu = false; kills = 0; menuEl.classList.remove("show"); startRound(1); });
-    document.getElementById("menu-btn").addEventListener("click", () => { inMenu = true; ended = true; holding = false; fireId = null; overlay.classList.remove("show"); hud(); menuEl.classList.add("show"); });
+    document.getElementById("play-btn").addEventListener("click", () => {
+      mode = selectedMode; inMenu = false; kills = 0;
+      menuEl.classList.remove("show"); document.body.classList.remove("in-menu");
+      startRound(1);
+    });
+    document.getElementById("menu-btn").addEventListener("click", () => {
+      inMenu = true; ended = true; holding = false; fireId = null;
+      overlay.classList.remove("show"); hud();
+      menuEl.classList.add("show"); document.body.classList.add("in-menu");
+    });
 
     setLoad(100, "Готово");
-    setTimeout(() => { loader.classList.add("hide"); menuEl.classList.add("show"); }, 350);
+    setTimeout(() => { loader.classList.add("hide"); menuEl.classList.add("show"); document.body.classList.add("in-menu"); }, 350);
 
     const clock = new THREE.Clock();
     spawnBots(); hud();
