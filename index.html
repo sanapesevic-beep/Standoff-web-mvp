@@ -30,6 +30,13 @@
     .m-btn.sec { background: rgba(25,14,45,.92); }
     #mode-select { display: none; flex-direction: column; gap: 10px; align-items: center; }
     #mode-select.show { display: flex; }
+    #settings { position: fixed; inset: 0; background: rgba(10,6,18,.94); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 70; padding: 18px; }
+    #settings.show { display: flex; }
+    .s-row { width: 100%; max-width: 340px; background: rgba(25,14,45,.9); border: 1px solid rgba(225,0,255,.35); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+    .s-row input[type="range"] { width: 150px; accent-color: #e100ff; }
+    body.edit-hud #stick, body.edit-hud #fire, body.edit-hud #reload, body.edit-hud #jump { outline: 2px dashed #38f2af; }
+    #edit-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: none; gap: 8px; z-index: 80; }
+    body.edit-hud #edit-bar { display: flex; }
     #overlay { position: fixed; inset: 0; background: rgba(10,6,18,.84); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 40; pointer-events: auto; }
     #overlay.show { display: flex; }
     #next-btn { padding: 12px 22px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#9d00ff,#e100ff); color: #fff; font-weight: 800; }
@@ -43,6 +50,24 @@
       <button id="mode-bots" class="m-btn">ПРОТИВ БОТОВ</button>
       <button id="mode-train" class="m-btn sec">ТРЕНИРОВКА</button>
     </div>
+    <button id="open-settings-menu" class="m-btn sec">НАСТРОЙКИ</button>
+  </div>
+  <div id="settings">
+    <h2 style="margin:0;color:#e100ff">НАСТРОЙКИ</h2>
+    <div class="s-row">
+      <span>Сенса <span id="sens-val" class="val">62</span></span>
+      <input id="sens-range" type="range" min="20" max="150" value="62" />
+    </div>
+    <div class="s-row">
+      <span>Обзор при стрельбе</span>
+      <input id="fire-aim-toggle" type="checkbox" checked />
+    </div>
+    <button id="edit-hud-btn" class="m-btn sec">ИЗМЕНИТЬ УПРАВЛЕНИЕ</button>
+    <button id="reset-hud-btn" class="m-btn sec">СБРОСИТЬ КНОПКИ</button>
+    <button id="close-settings" class="m-btn">СОХРАНИТЬ</button>
+  </div>
+  <div id="edit-bar">
+    <button id="done-edit-btn" class="btn active">ГОТОВО</button>
   </div>
   <div id="err"></div>
   <div id="hud">
@@ -53,6 +78,7 @@
         <button id="fs" class="btn">FS</button>
         <button id="rst" class="btn">RST</button>
         <button id="menu-btn" class="btn">МЕНЮ</button>
+        <button id="set-btn" class="btn">НАСТР</button>
       </div>
     </div>
     <div id="weapons">
@@ -201,14 +227,15 @@
         }
       }
     }
-
-    const stick = document.getElementById("stick"), knob = document.getElementById("knob");
+        const stick = document.getElementById("stick"), knob = document.getElementById("knob");
     let stickId = null, sOrg = { x: 0, y: 0 };
     stick.addEventListener("touchstart", (e) => {
+      if (editingHud) return;
       const t = e.changedTouches[0]; stickId = t.identifier;
       const r = stick.getBoundingClientRect(); sOrg = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }, { passive: true });
     window.addEventListener("touchmove", (e) => {
+      if (editingHud) return;
       for (const t of e.changedTouches) if (t.identifier === stickId) {
         const dx = Math.max(-42, Math.min(42, t.clientX - sOrg.x));
         const dy = Math.max(-42, Math.min(42, t.clientY - sOrg.y));
@@ -224,25 +251,153 @@
     window.addEventListener("touchend", endStick); window.addEventListener("touchcancel", endStick);
 
     let lookId = null, lastLook = { x: 0, y: 0 };
+    let fireId = null, lastFire = { x: 0, y: 0 };
+    let lookSens = Number(localStorage.getItem("ms_sens") || 0.0062);
+    let fireAimEnabled = localStorage.getItem("ms_fire_aim") !== "0";
+    let editingHud = false;
+
+    function applyLookDelta(dx, dy) {
+      yaw -= dx * lookSens;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch - dy * lookSens));
+    }
+
     renderer.domElement.addEventListener("touchstart", (e) => {
-      for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.32 && lookId === null) {
-        lookId = t.identifier; lastLook = { x: t.clientX, y: t.clientY };
+      if (editingHud || inMenu || ended) return;
+      for (const t of e.changedTouches) {
+        if (t.clientX > innerWidth * 0.32 && lookId === null && t.identifier !== fireId) {
+          lookId = t.identifier;
+          lastLook = { x: t.clientX, y: t.clientY };
+        }
       }
     }, { passive: true });
-    renderer.domElement.addEventListener("touchmove", (e) => {
-      for (const t of e.changedTouches) if (t.identifier === lookId) {
-        yaw -= (t.clientX - lastLook.x) * 0.0062;
-        pitch = Math.max(-1.25, Math.min(1.25, pitch - (t.clientY - lastLook.y) * 0.0062));
-        lastLook = { x: t.clientX, y: t.clientY };
+
+    window.addEventListener("touchmove", (e) => {
+      if (editingHud || inMenu || ended) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookId) {
+          applyLookDelta(t.clientX - lastLook.x, t.clientY - lastLook.y);
+          lastLook = { x: t.clientX, y: t.clientY };
+        }
+        if (t.identifier === fireId && fireAimEnabled) {
+          applyLookDelta(t.clientX - lastFire.x, t.clientY - lastFire.y);
+          lastFire = { x: t.clientX, y: t.clientY };
+        }
       }
     }, { passive: true });
-    const endLook = (e) => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; };
-    renderer.domElement.addEventListener("touchend", endLook); renderer.domElement.addEventListener("touchcancel", endLook);
+
+    function releaseTouches(e) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === lookId) lookId = null;
+        if (t.identifier === fireId) {
+          fireId = null;
+          holding = false;
+        }
+      }
+    }
+    window.addEventListener("touchend", releaseTouches);
+    window.addEventListener("touchcancel", releaseTouches);
+
+    fireBtn.addEventListener("touchstart", (e) => {
+      if (editingHud || inMenu || ended) return;
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      fireId = t.identifier;
+      lastFire = { x: t.clientX, y: t.clientY };
+      holding = true;
+      shoot();
+    }, { passive: false });
+
+    const hudTargets = ["stick", "fire", "reload", "jump"].map((id) => document.getElementById(id));
+    const savedLayout = JSON.parse(localStorage.getItem("ms_hud") || "{}");
+    for (const el of hudTargets) {
+      const pos = savedLayout[el.id];
+      if (pos) {
+        el.style.left = pos.left;
+        el.style.top = pos.top;
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+      }
+      let dragId = null, ox = 0, oy = 0;
+      el.addEventListener("touchstart", (e) => {
+        if (!editingHud) return;
+        e.stopPropagation();
+        const t = e.changedTouches[0];
+        dragId = t.identifier;
+        const r = el.getBoundingClientRect();
+        ox = t.clientX - r.left;
+        oy = t.clientY - r.top;
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (!editingHud || dragId === null) return;
+        for (const t of e.changedTouches) {
+          if (t.identifier === dragId) {
+            const left = Math.max(6, Math.min(innerWidth - el.offsetWidth - 6, t.clientX - ox));
+            const top = Math.max(6, Math.min(innerHeight - el.offsetHeight - 6, t.clientY - oy));
+            el.style.left = left + "px";
+            el.style.top = top + "px";
+            el.style.right = "auto";
+            el.style.bottom = "auto";
+          }
+        }
+      }, { passive: true });
+      window.addEventListener("touchend", (e) => {
+        for (const t of e.changedTouches) if (t.identifier === dragId) dragId = null;
+      });
+    }
+
+    const settingsEl = document.getElementById("settings");
+    const sensRange = document.getElementById("sens-range");
+    const sensVal = document.getElementById("sens-val");
+    const fireAimToggle = document.getElementById("fire-aim-toggle");
+    sensRange.value = String(Math.round(lookSens * 10000));
+    sensVal.textContent = sensRange.value;
+    fireAimToggle.checked = fireAimEnabled;
+
+    const openSettings = () => settingsEl.classList.add("show");
+    document.getElementById("open-settings-menu").addEventListener("click", openSettings);
+    document.getElementById("set-btn").addEventListener("click", openSettings);
+
+    sensRange.addEventListener("input", () => {
+      sensVal.textContent = sensRange.value;
+      lookSens = Number(sensRange.value) / 10000;
+    });
+    fireAimToggle.addEventListener("change", () => {
+      fireAimEnabled = fireAimToggle.checked;
+    });
+
+    document.getElementById("edit-hud-btn").addEventListener("click", () => {
+      editingHud = true;
+      settingsEl.classList.remove("show");
+      menuEl.classList.add("hide");
+      document.body.classList.add("edit-hud");
+    });
+
+    document.getElementById("done-edit-btn").addEventListener("click", () => {
+      editingHud = false;
+      document.body.classList.remove("edit-hud");
+      const out = {};
+      for (const el of hudTargets) {
+        const r = el.getBoundingClientRect();
+        out[el.id] = { left: Math.round(r.left) + "px", top: Math.round(r.top) + "px" };
+      }
+      localStorage.setItem("ms_hud", JSON.stringify(out));
+    });
+
+    document.getElementById("reset-hud-btn").addEventListener("click", () => {
+      localStorage.removeItem("ms_hud");
+      location.reload();
+    });
+
+    document.getElementById("close-settings").addEventListener("click", () => {
+      localStorage.setItem("ms_sens", String(lookSens));
+      localStorage.setItem("ms_fire_aim", fireAimEnabled ? "1" : "0");
+      settingsEl.classList.remove("show");
+    });
 
     const ray = new THREE.Raycaster();
     let holding = false, hitId = null;
     function shoot() {
-      if (ended || inMenu || reloading || cd > 0) return;
+      if (ended || inMenu || editingHud || reloading || cd > 0) return;
       const w = curW();
       if (mode === "bots" && w.ammo <= 0) { reloadW(); return; }
       if (mode === "bots") w.ammo--;
@@ -265,7 +420,7 @@
             if (mode === "training") {
               setTimeout(() => { if (!inMenu && mode === "training") spawnBots(); }, 600);
             } else if (!bots.length) {
-              ended = true; holding = false;
+              ended = true; holding = false; fireId = null;
               ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`;
               ovSub.textContent = `Киллы: ${kills}`; overlay.classList.add("show");
             }
@@ -274,11 +429,8 @@
       }
     }
 
-    fireBtn.addEventListener("pointerdown", () => { holding = true; shoot(); });
-    const stopFire = () => { holding = false; };
-    window.addEventListener("pointerup", stopFire); window.addEventListener("pointercancel", stopFire);
     document.getElementById("reload").addEventListener("click", reloadW);
-    document.getElementById("jump").addEventListener("click", () => { if (grounded && !ended && !inMenu) { velY = 7.4; grounded = false; } });
+    document.getElementById("jump").addEventListener("click", () => { if (grounded && !ended && !inMenu && !editingHud) { velY = 7.4; grounded = false; } });
     wAkBtn.addEventListener("click", () => switchW("ak"));
     wPistolBtn.addEventListener("click", () => switchW("pistol"));
     document.getElementById("fs").addEventListener("click", async () => {
@@ -286,7 +438,7 @@
     });
 
     function startRound(n) {
-      round = n; hp = 100; ended = false; holding = false; reloading = false; clearTimeout(reloadId);
+      round = n; hp = 100; ended = false; holding = false; fireId = null; reloading = false; clearTimeout(reloadId);
       weapons.ak.ammo = weapons.ak.mag; weapons.pistol.ammo = weapons.pistol.mag;
       pPos.set(0, eye, 11); velY = 0; grounded = true; yaw = 0; pitch = 0;
       overlay.classList.remove("show"); spawnBots(); hud();
@@ -304,24 +456,16 @@
     });
 
     function startMode(m) {
-      mode = m;
-      inMenu = false;
-      kills = 0;
-      menuEl.classList.add("hide");
-      startRound(1);
+      mode = m; inMenu = false; kills = 0; menuEl.classList.add("hide"); startRound(1);
     }
 
     document.getElementById("mode-bots").addEventListener("click", () => startMode("bots"));
     document.getElementById("mode-train").addEventListener("click", () => startMode("training"));
 
     document.getElementById("menu-btn").addEventListener("click", () => {
-      inMenu = true;
-      ended = true;
-      holding = false;
-      overlay.classList.remove("show");
-      playBtn.style.display = "block";
-      modeSel.classList.remove("show");
-      menuEl.classList.remove("hide");
+      inMenu = true; ended = true; holding = false; fireId = null;
+      overlay.classList.remove("show"); playBtn.style.display = "block";
+      modeSel.classList.remove("show"); menuEl.classList.remove("hide");
     });
 
     const clock = new THREE.Clock();
@@ -333,9 +477,9 @@
       if (cd > 0) cd -= dt;
       if (flashT > 0 && (flashT -= dt) <= 0) flash.visible = false;
       recoil = Math.max(0, recoil - dt * 0.75);
-      if (holding && curW().auto && !ended && !inMenu) shoot();
+      if (holding && curW().auto && !ended && !inMenu && !editingHud) shoot();
 
-      if (!ended && !inMenu) {
+      if (!ended && !inMenu && !editingHud) {
         const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
         const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
         pPos.addScaledVector(fwd, -move.y * 7.5 * dt);
@@ -360,7 +504,7 @@
             if (mode === "bots" && dist < 26 && Math.random() < 0.45) {
               hp -= 8; hud();
               if (hp <= 0 && !ended) {
-                hp = 0; ended = true; holding = false;
+                hp = 0; ended = true; holding = false; fireId = null;
                 ovTitle.textContent = "ТЫ ПОГИБ"; ovSub.textContent = `Раунд ${round} | Киллы: ${kills}`;
                 overlay.classList.add("show");
               }
@@ -373,8 +517,7 @@
       camera.rotation.order = "YXZ"; camera.rotation.y = yaw; camera.rotation.x = pitch;
       gunGroup.position.set(0.28, -0.25, -0.52 + recoil);
       gunGroup.rotation.x = recoil * 0.45;
-      renderer.render
-      (scene, camera);
+      renderer.render(scene, camera);
     }
     loop();
 
