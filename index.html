@@ -6,96 +6,158 @@
   <title>MagmaStrike 3D</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #120b1e; color: #f5efff; font-family: system-ui, sans-serif; touch-action: none; }
-    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-    #top { position: fixed; top: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .pill { background: rgba(20,12,36,.78); border: 1px solid rgba(225,0,255,.35); border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
-    .val { color: #e100ff; }
-    .btn { pointer-events: auto; background: rgba(20,12,36,.82); border: 1px solid rgba(225,0,255,.4); color: #fff; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
-    .btn.active { background: linear-gradient(135deg,#9d00ff,#e100ff); border-color: #fff; }
-    #weapons { position: fixed; top: 52px; right: 12px; display: flex; gap: 6px; }
-    #cross { position: fixed; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%,-50%); border: 2px solid rgba(225,0,255,.9); border-radius: 50%; }
-    #hit { position: fixed; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%,-50%) rotate(45deg); border: 2px solid #ff3b7f; opacity: 0; transition: opacity .1s; }
-    #hit.on { opacity: 1; }
-    #stick { position: fixed; left: 24px; bottom: 24px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1.5px solid rgba(225,0,255,.45); pointer-events: auto; }
-    #knob { position: absolute; left: 36px; top: 36px; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#e100ff,#9d00ff); }
-    #fire { position: fixed; right: 24px; bottom: 28px; width: 88px; height: 88px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: radial-gradient(circle at 35% 30%,#e100ff,#9d00ff); color: #fff; font-weight: 800; pointer-events: auto; }
-    #reload { position: fixed; right: 124px; bottom: 50px; width: 54px; height: 54px; border-radius: 14px; border: 1px solid rgba(225,0,255,.4); background: rgba(20,12,36,.82); color: #fff; font-weight: 800; pointer-events: auto; }
-    #jump { position: fixed; right: 36px; bottom: 130px; width: 62px; height: 40px; border-radius: 11px; border: 1px solid rgba(225,0,255,.4); background: rgba(20,12,36,.82); color: #fff; font-size: 11px; font-weight: 700; pointer-events: auto; }
-    #err { position: fixed; left: 10px; right: 10px; bottom: 175px; background: rgba(140,0,50,.92); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; display: none; z-index: 50; }
-    #menu { position: fixed; inset: 0; background: rgba(10,6,18,.92); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; z-index: 60; }
-    #menu.hide { display: none; }
-    #menu h1 { margin: 0 0 8px; font-size: 30px; color: #e100ff; letter-spacing: 1px; }
-    .m-btn { width: 230px; padding: 14px; border: 1px solid rgba(225,0,255,.5); border-radius: 12px; background: linear-gradient(135deg,#9d00ff,#e100ff); color: #fff; font-size: 16px; font-weight: 800; }
-    .m-btn.sec { background: rgba(25,14,45,.92); }
-    #mode-select { display: none; flex-direction: column; gap: 10px; align-items: center; }
-    #mode-select.show { display: flex; }
-    #settings { position: fixed; inset: 0; background: rgba(10,6,18,.94); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 70; padding: 18px; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0e0818; color: #f5efff; font-family: system-ui, sans-serif; touch-action: none; }
+    #loader { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #241040, #0c0615 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 100; transition: opacity .35s; }
+    #loader.hide { opacity: 0; pointer-events: none; }
+    .l-logo { font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 22px #e100ff; }
+    .l-sub { font-size: 12px; letter-spacing: 2px; color: #cfa8ff; opacity: .85; }
+    .l-bar { width: min(320px, 76vw); height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+    #l-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9d00ff, #e100ff); transition: width .15s linear; }
+    #l-txt { font-size: 12px; color: #b794e8; }
+
+    #menu { position: fixed; inset: 0; background: linear-gradient(120deg, rgba(14,8,24,.92), rgba(28,12,48,.78)); display: none; flex-direction: column; justify-content: space-between; padding: 18px 22px; z-index: 60; }
+    #menu.show { display: flex; }
+    .m-top { display: flex; justify-content: space-between; align-items: center; }
+    .m-brand { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #e100ff; }
+    .m-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .mode-cards { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mode-card { min-width: 150px; padding: 12px 14px; border-radius: 12px; background: rgba(20,11,36,.86); border: 1.5px solid rgba(225,0,255,.28); color: #fff; text-align: left; }
+    .mode-card.active { border-color: #e100ff; background: rgba(157,0,255,.25); box-shadow: 0 0 18px rgba(225,0,255,.22); }
+    .mode-card b { display: block; font-size: 14px; margin-bottom: 3px; }
+    .mode-card span { font-size: 11px; color: #cbb2eb; }
+    .play-cta { min-width: 190px; padding: 16px 26px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #9d00ff, #e100ff); color: #fff; font-size: 18px; font-weight: 900; letter-spacing: 1px; box-shadow: 0 6px 24px rgba(225,0,255,.35); }
+
+    #settings { position: fixed; inset: 0; background: rgba(10,6,18,.95); display: none; flex-direction: column; z-index: 70; padding: 16px; gap: 12px; }
     #settings.show { display: flex; }
-    .s-row { width: 100%; max-width: 340px; background: rgba(25,14,45,.9); border: 1px solid rgba(225,0,255,.35); border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+    .s-head { display: flex; justify-content: space-between; align-items: center; }
+    .s-tabs { display: flex; gap: 8px; }
+    .s-tab { padding: 8px 14px; border-radius: 9px; border: 1px solid rgba(225,0,255,.35); background: rgba(25,14,45,.8); color: #d8c2f2; font-size: 12px; font-weight: 800; }
+    .s-tab.active { background: linear-gradient(135deg, #9d00ff, #e100ff); color: #fff; border-color: #fff; }
+    .s-pane { display: none; flex-direction: column; gap: 10px; max-width: 460px; width: 100%; }
+    .s-pane.active { display: flex; }
+    .s-row { background: rgba(25,14,45,.9); border: 1px solid rgba(225,0,255,.3); border-radius: 11px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; }
     .s-row input[type="range"] { width: 150px; accent-color: #e100ff; }
-    body.edit-hud #stick, body.edit-hud #fire, body.edit-hud #reload, body.edit-hud #jump { outline: 2px dashed #38f2af; }
-    #edit-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: none; gap: 8px; z-index: 80; }
+    .s-btn { padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(225,0,255,.45); background: rgba(25,14,45,.9); color: #fff; font-size: 13px; font-weight: 800; }
+    .s-btn.pri { background: linear-gradient(135deg, #9d00ff, #e100ff); border: 0; }
+
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+    #top { position: fixed; top: 8px; left: 10px; right: 10px; height: 42px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill { background: rgba(16,9,28,.75); border: 1px solid rgba(225,0,255,.3); border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800; }
+    .val { color: #e100ff; }
+    .btn { pointer-events: auto; background: rgba(18,10,32,.82); border: 1px solid rgba(225,0,255,.38); color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 800; }
+    .btn.active { background: linear-gradient(135deg, #9d00ff, #e100ff); border-color: #fff; }
+    #train-bar { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); display: none; gap: 6px; pointer-events: auto; }
+    #train-bar.show { display: flex; }
+    #bot-stats { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
+    #weapons { position: fixed; right: 12px; top: 56px; display: flex; gap: 6px; }
+    #cross { position: fixed; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%,-50%); border: 2px solid rgba(225,0,255,.9); border-radius: 50%; }
+    #hit { position: fixed; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%,-50%) rotate(45deg); border: 2px solid #ff3b7f; opacity: 0; transition: opacity .09s; }
+    #hit.on { opacity: 1; }
+
+    .ctrl { position: fixed; pointer-events: auto; transform-origin: center center; }
+    #stick { left: 26px; bottom: 26px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255,255,255,.07); border: 1.5px solid rgba(225,0,255,.45); }
+    #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#e100ff,#9d00ff); }
+    #fire { right: 26px; bottom: 28px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: radial-gradient(circle at 35% 30%,#e100ff,#9d00ff); color: #fff; font-weight: 900; font-size: 13px; }
+    #reload { right: 122px; bottom: 48px; width: 52px; height: 52px; border-radius: 13px; border: 1px solid rgba(225,0,255,.42); background: rgba(20,12,36,.82); color: #fff; font-weight: 900; }
+    #jump { right: 36px; bottom: 126px; width: 62px; height: 38px; border-radius: 10px; border: 1px solid rgba(225,0,255,.42); background: rgba(20,12,36,.82); color: #fff; font-size: 11px; font-weight: 800; }
+
+    body.edit-hud .ctrl { outline: 2px dashed #38f2af; }
+    #edit-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 8px; z-index: 80; }
     body.edit-hud #edit-bar { display: flex; }
     #overlay { position: fixed; inset: 0; background: rgba(10,6,18,.84); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 40; pointer-events: auto; }
     #overlay.show { display: flex; }
-    #next-btn { padding: 12px 22px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#9d00ff,#e100ff); color: #fff; font-weight: 800; }
+    #err { position: fixed; left: 10px; right: 10px; bottom: 180px; background: rgba(140,0,50,.92); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; display: none; z-index: 90; }
   </style>
 </head>
 <body>
+  <div id="loader">
+    <div class="l-logo">MAGMASTRIKE</div>
+    <div class="l-sub">3D MOBILE EDITION</div>
+    <div class="l-bar"><div id="l-fill"></div></div>
+    <div id="l-txt">Инициализация движка...</div>
+  </div>
+
   <div id="menu">
-    <h1>MAGMASTRIKE 3D</h1>
-    <button id="play-btn" class="m-btn">ИГРАТЬ</button>
-    <div id="mode-select">
-      <button id="mode-bots" class="m-btn">ПРОТИВ БОТОВ</button>
-      <button id="mode-train" class="m-btn sec">ТРЕНИРОВКА</button>
+    <div class="m-top">
+      <div class="m-brand">MAGMASTRIKE 3D</div>
+      <div style="display:flex;gap:8px">
+        <button id="open-settings-menu" class="btn">НАСТРОЙКИ</button>
+        <button id="fs-menu" class="btn">FS</button>
+      </div>
     </div>
-    <button id="open-settings-menu" class="m-btn sec">НАСТРОЙКИ</button>
+    <div class="m-bottom">
+      <div class="mode-cards">
+        <button class="mode-card active" data-mode="bots"><b>ПРОТИВ БОТОВ</b><span>Раунды и урон</span></button>
+        <button class="mode-card" data-mode="training"><b>ТРЕНИРОВКА</b><span>Цели и аим</span></button>
+      </div>
+      <button id="play-btn" class="play-cta">ИГРАТЬ</button>
+    </div>
   </div>
+
   <div id="settings">
-    <h2 style="margin:0;color:#e100ff">НАСТРОЙКИ</h2>
-    <div class="s-row">
-      <span>Сенса <span id="sens-val" class="val">62</span></span>
-      <input id="sens-range" type="range" min="20" max="150" value="62" />
+    <div class="s-head">
+      <div style="font-size:18px;font-weight:900;color:#e100ff">НАСТРОЙКИ</div>
+      <button id="close-settings" class="s-btn pri">СОХРАНИТЬ</button>
     </div>
-    <div class="s-row">
-      <span>Обзор при стрельбе</span>
-      <input id="fire-aim-toggle" type="checkbox" checked />
+    <div class="s-tabs">
+      <button class="s-tab active" data-tab="game">ИГРА</button>
+      <button class="s-tab" data-tab="video">ВИДЕО</button>
+      <button class="s-tab" data-tab="ctrl">УПРАВЛЕНИЕ</button>
     </div>
-    <button id="edit-hud-btn" class="m-btn sec">ИЗМЕНИТЬ УПРАВЛЕНИЕ</button>
-    <button id="reset-hud-btn" class="m-btn sec">СБРОСИТЬ КНОПКИ</button>
-    <button id="close-settings" class="m-btn">СОХРАНИТЬ</button>
+    <div class="s-pane active" id="pane-game">
+      <div class="s-row"><span>Обзор при стрельбе</span><input id="fire-aim-toggle" type="checkbox" checked /></div>
+    </div>
+    <div class="s-pane" id="pane-video">
+      <div class="s-row"><span>Качество рендера <span id="dpr-val" class="val">1.5</span></span><input id="dpr-range" type="range" min="10" max="20" value="15" /></div>
+    </div>
+    <div class="s-pane" id="pane-ctrl">
+      <div class="s-row"><span>Сенса <span id="sens-val" class="val">62</span></span><input id="sens-range" type="range" min="20" max="150" value="62" /></div>
+      <div class="s-row"><span>Размер кнопок <span id="scale-val" class="val">100%</span></span><input id="scale-range" type="range" min="75" max="130" value="100" /></div>
+      <div class="s-row"><span>Прозрачность <span id="alpha-val" class="val">95%</span></span><input id="alpha-range" type="range" min="35" max="100" value="95" /></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="edit-hud-btn" class="s-btn">ИЗМЕНИТЬ HUD</button>
+        <button id="reset-hud-btn" class="s-btn">СБРОС HUD</button>
+      </div>
+    </div>
   </div>
-  <div id="edit-bar">
-    <button id="done-edit-btn" class="btn active">ГОТОВО</button>
-  </div>
+
+  <div id="edit-bar"><button id="done-edit-btn" class="s-btn pri">ГОТОВО</button></div>
   <div id="err"></div>
+
   <div id="hud">
     <div id="top">
-      <div class="pill">HP <span id="hp" class="val">100</span> | РАУНД <span id="round" class="val">1</span> | КИЛЛЫ <span id="kills" class="val">0</span></div>
-      <div class="pill"><span id="wname">AK-12</span> <span id="ammo" class="val">30/30</span></div>
+      <div class="pill">РАУНД <span id="round" class="val">1</span> | КИЛЛЫ <span id="kills" class="val">0</span></div>
       <div style="display:flex;gap:6px">
         <button id="fs" class="btn">FS</button>
         <button id="rst" class="btn">RST</button>
-        <button id="menu-btn" class="btn">МЕНЮ</button>
         <button id="set-btn" class="btn">НАСТР</button>
+        <button id="menu-btn" class="btn">МЕНЮ</button>
       </div>
+    </div>
+    <div id="train-bar">
+      <button id="tr-static" class="btn active">СТАТИЧНЫЕ</button>
+      <button id="tr-move" class="btn">ПОДВИЖНЫЕ</button>
     </div>
     <div id="weapons">
       <button id="w-ak" class="btn active">1 · AK</button>
       <button id="w-pistol" class="btn">2 · PISTOL</button>
     </div>
+    <div id="bot-stats">
+      <div class="pill">HP <span id="hp" class="val">100</span></div>
+      <div class="pill"><span id="wname">AK-12</span> <span id="ammo" class="val">30/30</span></div>
+    </div>
     <div id="cross"></div>
     <div id="hit"></div>
-    <div id="stick"><div id="knob"></div></div>
-    <button id="jump">JUMP</button>
-    <button id="reload">R</button>
-    <button id="fire">ОГОНЬ</button>
+    <div id="stick" class="ctrl"><div id="knob"></div></div>
+    <button id="jump" class="ctrl">JUMP</button>
+    <button id="reload" class="ctrl">R</button>
+    <button id="fire" class="ctrl">ОГОНЬ</button>
   </div>
+
   <div id="overlay">
     <h2 id="ov-title" style="margin:0;color:#e100ff">РАУНД</h2>
     <div id="ov-sub"></div>
-    <button id="next-btn">ДАЛЕЕ</button>
+    <button id="next-btn" class="s-btn pri">ДАЛЕЕ</button>
   </div>
 
   <script type="module">
@@ -104,7 +166,12 @@
     window.addEventListener("error", (e) => showErr(`${e.message} @ ${e.lineno}`));
     window.addEventListener("unhandledrejection", (e) => showErr(String(e.reason)));
 
+    const lFill = document.getElementById("l-fill"), lTxt = document.getElementById("l-txt"), loader = document.getElementById("loader");
+    const setLoad = (p, t) => { lFill.style.width = p + "%"; lTxt.textContent = t; };
+    setLoad(25, "Загрузка Three.js...");
+
     import * as THREE from "https://unpkg.com/three@0.169.0/build/three.module.js";
+    setLoad(60, "Построение арены...");
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x140c22);
@@ -112,59 +179,43 @@
 
     const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 140);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    let renderDpr = Number(localStorage.getItem("ms_dpr") || 1.5);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, renderDpr));
     renderer.setSize(innerWidth, innerHeight);
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xdcc8ff, 0.8));
-    const sun = new THREE.DirectionalLight(0xe100ff, 1.2);
-    sun.position.set(12, 24, 10);
-    scene.add(sun);
-
+    scene.add(new THREE.AmbientLight(0xdcc8ff, 0.85));
+    const sun = new THREE.DirectionalLight(0xe100ff, 1.2); sun.position.set(12, 24, 10); scene.add(sun);
     const size = 44, half = size / 2;
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ color: 0x24183b, roughness: 0.9 }));
-    floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
     scene.add(new THREE.GridHelper(size, 22, 0x9d00ff, 0x3b2761));
 
-    const obstacles = [];
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x3b2663 });
-    for (const [x, y, z, w, h, d] of [
-      [0,2.2,-half,size,4.4,1.2],[0,2.2,half,size,4.4,1.2],[-half,2.2,0,1.2,4.4,size],[half,2.2,0,1.2,4.4,size],
-      [-6,1.5,-6,3.2,3,3.2],[6,1.5,-8,3.2,3,3.2],[0,1.5,-14,4.4,3,2.4],[-9,1.5,5,2.8,3,2.8],[9,1.5,4,2.8,3,2.8]
-    ]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-      m.position.set(x, y, z);
-      scene.add(m);
-      obstacles.push(m);
+    const obstacles = [], wallMat = new THREE.MeshStandardMaterial({ color: 0x3b2663 });
+    for (const [x,y,z,w,h,d] of [[0,2.2,-half,size,4.4,1.2],[0,2.2,half,size,4.4,1.2],[-half,2.2,0,1.2,4.4,size],[half,2.2,0,1.2,4.4,size],[-6,1.5,-6,3.2,3,3.2],[6,1.5,-8,3.2,3,3.2],[0,1.5,-14,4.4,3,2.4],[-9,1.5,5,2.8,3,2.8],[9,1.5,4,2.8,3,2.8]]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), wallMat); m.position.set(x,y,z); scene.add(m); obstacles.push(m);
     }
     const boxes = obstacles.map((m) => new THREE.Box3().setFromObject(m));
 
-    const gunGroup = new THREE.Group();
-    gunGroup.position.set(0.28, -0.25, -0.52);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.55), new THREE.MeshStandardMaterial({ color: 0x282238, metalness: 0.5, roughness: 0.4 }));
-    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.045, 0.24), new THREE.MeshStandardMaterial({ color: 0x9d00ff }));
-    barrel.position.set(0, 0.03, -0.34);
-    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffb84d }));
-    flash.position.set(0, 0.03, -0.52);
-    flash.visible = false;
-    gunGroup.add(body, barrel, flash);
-    camera.add(gunGroup);
-    scene.add(camera);
-
-    const weapons = {
+    const gunGroup = new THREE.Group(); gunGroup.position.set(0.28, -0.25, -0.52);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.13,0.55), new THREE.MeshStandardMaterial({ color: 0x282238, metalness: 0.5, roughness: 0.4 }));
+    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.045,0.045,0.24), new THREE.MeshStandardMaterial({ color: 0x9d00ff })); barrel.position.set(0, 0.03, -0.34);
+    const flash = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshBasicMaterial({ color: 0xffb84d })); flash.position.set(0, 0.03, -0.52); flash.visible = false;
+    gunGroup.add(body, barrel, flash); camera.add(gunGroup); scene.add(camera);
+        const weapons = {
       ak: { name: "AK-12", mag: 30, ammo: 30, dmg: 34, rate: 0.12, spread: 0.025, recoil: 0.02, kick: 0.11, reload: 1100, auto: true, color: 0x9d00ff },
       pistol: { name: "G22", mag: 15, ammo: 15, dmg: 45, rate: 0.22, spread: 0.01, recoil: 0.015, kick: 0.08, reload: 850, auto: false, color: 0xe100ff }
     };
     let wKey = "ak", reloading = false, reloadId = null, cd = 0, recoil = 0, flashT = 0;
     let yaw = 0, pitch = 0, velY = 0, grounded = true, hp = 100, kills = 0, round = 1, ended = true;
-    let inMenu = true, mode = "bots";
+    let inMenu = true, mode = "bots", trainMove = false;
     const eye = 1.72, pPos = new THREE.Vector3(0, eye, 11), move = { x: 0, y: 0 };
 
     const hpEl = document.getElementById("hp"), roundEl = document.getElementById("round"), killsEl = document.getElementById("kills");
     const wnameEl = document.getElementById("wname"), ammoEl = document.getElementById("ammo"), hitEl = document.getElementById("hit");
     const wAkBtn = document.getElementById("w-ak"), wPistolBtn = document.getElementById("w-pistol"), fireBtn = document.getElementById("fire");
     const overlay = document.getElementById("overlay"), ovTitle = document.getElementById("ov-title"), ovSub = document.getElementById("ov-sub");
+    const trainBar = document.getElementById("train-bar"), trStatic = document.getElementById("tr-static"), trMove = document.getElementById("tr-move");
 
     const curW = () => weapons[wKey];
     function hud() {
@@ -177,16 +228,17 @@
       wAkBtn.classList.toggle("active", wKey === "ak");
       wPistolBtn.classList.toggle("active", wKey === "pistol");
       barrel.material.color.setHex(w.color);
+      trainBar.classList.toggle("show", mode === "training" && !inMenu);
     }
 
     function switchW(k) {
-      if (k === wKey || ended || inMenu) return;
+      if (k === wKey || ended || inMenu || editingHud) return;
       clearTimeout(reloadId); reloading = false; wKey = k; cd = 0.08; hud();
     }
 
     function reloadW() {
       const w = curW();
-      if (reloading || ended || inMenu || mode === "training" || w.ammo >= w.mag) return;
+      if (reloading || ended || inMenu || editingHud || mode === "training" || w.ammo >= w.mag) return;
       reloading = true; hud();
       reloadId = setTimeout(() => { w.ammo = w.mag; reloading = false; hud(); }, w.reload);
     }
@@ -227,7 +279,8 @@
         }
       }
     }
-        const stick = document.getElementById("stick"), knob = document.getElementById("knob");
+
+    const stick = document.getElementById("stick"), knob = document.getElementById("knob");
     let stickId = null, sOrg = { x: 0, y: 0 };
     stick.addEventListener("touchstart", (e) => {
       if (editingHud) return;
@@ -250,10 +303,11 @@
     };
     window.addEventListener("touchend", endStick); window.addEventListener("touchcancel", endStick);
 
-    let lookId = null, lastLook = { x: 0, y: 0 };
-    let fireId = null, lastFire = { x: 0, y: 0 };
+    let lookId = null, lastLook = { x: 0, y: 0 }, fireId = null, lastFire = { x: 0, y: 0 };
     let lookSens = Number(localStorage.getItem("ms_sens") || 0.0062);
     let fireAimEnabled = localStorage.getItem("ms_fire_aim") !== "0";
+    let hudScale = Number(localStorage.getItem("ms_scale") || 1);
+    let hudAlpha = Number(localStorage.getItem("ms_alpha") || 0.95);
     let editingHud = false;
 
     function applyLookDelta(dx, dy) {
@@ -263,134 +317,119 @@
 
     renderer.domElement.addEventListener("touchstart", (e) => {
       if (editingHud || inMenu || ended) return;
-      for (const t of e.changedTouches) {
-        if (t.clientX > innerWidth * 0.32 && lookId === null && t.identifier !== fireId) {
-          lookId = t.identifier;
-          lastLook = { x: t.clientX, y: t.clientY };
-        }
+      for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.32 && lookId === null && t.identifier !== fireId) {
+        lookId = t.identifier; lastLook = { x: t.clientX, y: t.clientY };
       }
     }, { passive: true });
 
     window.addEventListener("touchmove", (e) => {
       if (editingHud || inMenu || ended) return;
       for (const t of e.changedTouches) {
-        if (t.identifier === lookId) {
-          applyLookDelta(t.clientX - lastLook.x, t.clientY - lastLook.y);
-          lastLook = { x: t.clientX, y: t.clientY };
-        }
-        if (t.identifier === fireId && fireAimEnabled) {
-          applyLookDelta(t.clientX - lastFire.x, t.clientY - lastFire.y);
-          lastFire = { x: t.clientX, y: t.clientY };
-        }
+        if (t.identifier === lookId) { applyLookDelta(t.clientX - lastLook.x, t.clientY - lastLook.y); lastLook = { x: t.clientX, y: t.clientY }; }
+        if (t.identifier === fireId && fireAimEnabled) { applyLookDelta(t.clientX - lastFire.x, t.clientY - lastFire.y); lastFire = { x: t.clientX, y: t.clientY }; }
       }
     }, { passive: true });
 
     function releaseTouches(e) {
       for (const t of e.changedTouches) {
         if (t.identifier === lookId) lookId = null;
-        if (t.identifier === fireId) {
-          fireId = null;
-          holding = false;
-        }
+        if (t.identifier === fireId) { fireId = null; holding = false; }
       }
     }
-    window.addEventListener("touchend", releaseTouches);
-    window.addEventListener("touchcancel", releaseTouches);
+    window.addEventListener("touchend", releaseTouches); window.addEventListener("touchcancel", releaseTouches);
 
     fireBtn.addEventListener("touchstart", (e) => {
       if (editingHud || inMenu || ended) return;
       e.preventDefault();
-      const t = e.changedTouches[0];
-      fireId = t.identifier;
-      lastFire = { x: t.clientX, y: t.clientY };
-      holding = true;
-      shoot();
+      const t = e.changedTouches[0]; fireId = t.identifier; lastFire = { x: t.clientX, y: t.clientY };
+      holding = true; shoot();
     }, { passive: false });
 
     const hudTargets = ["stick", "fire", "reload", "jump"].map((id) => document.getElementById(id));
     const savedLayout = JSON.parse(localStorage.getItem("ms_hud") || "{}");
-    for (const el of hudTargets) {
-      const pos = savedLayout[el.id];
-      if (pos) {
-        el.style.left = pos.left;
-        el.style.top = pos.top;
-        el.style.right = "auto";
-        el.style.bottom = "auto";
+
+    function applyHudStyle() {
+      for (const el of hudTargets) {
+        el.style.opacity = String(hudAlpha);
+        const p = savedLayout[el.id];
+        if (p) {
+          el.style.left = p.left;
+          el.style.top = Math.max(66, parseFloat(p.top)) + "px";
+          el.style.right = "auto"; el.style.bottom = "auto";
+        }
+        el.style.transform = `scale(${hudScale})`;
       }
+    }
+    applyHudStyle();
+
+    for (const el of hudTargets) {
       let dragId = null, ox = 0, oy = 0;
       el.addEventListener("touchstart", (e) => {
         if (!editingHud) return;
         e.stopPropagation();
-        const t = e.changedTouches[0];
-        dragId = t.identifier;
-        const r = el.getBoundingClientRect();
-        ox = t.clientX - r.left;
-        oy = t.clientY - r.top;
+        const t = e.changedTouches[0]; dragId = t.identifier;
+        const r = el.getBoundingClientRect(); ox = t.clientX - r.left; oy = t.clientY - r.top;
       }, { passive: true });
       window.addEventListener("touchmove", (e) => {
         if (!editingHud || dragId === null) return;
-        for (const t of e.changedTouches) {
-          if (t.identifier === dragId) {
-            const left = Math.max(6, Math.min(innerWidth - el.offsetWidth - 6, t.clientX - ox));
-            const top = Math.max(6, Math.min(innerHeight - el.offsetHeight - 6, t.clientY - oy));
-            el.style.left = left + "px";
-            el.style.top = top + "px";
-            el.style.right = "auto";
-            el.style.bottom = "auto";
-          }
+        for (const t of e.changedTouches) if (t.identifier === dragId) {
+          const left = Math.max(6, Math.min(innerWidth - el.offsetWidth * hudScale - 6, t.clientX - ox));
+          const top = Math.max(66, Math.min(innerHeight - el.offsetHeight * hudScale - 6, t.clientY - oy));
+          el.style.left = left + "px"; el.style.top = top + "px"; el.style.right = "auto"; el.style.bottom = "auto";
         }
       }, { passive: true });
-      window.addEventListener("touchend", (e) => {
-        for (const t of e.changedTouches) if (t.identifier === dragId) dragId = null;
-      });
+      window.addEventListener("touchend", (e) => { for (const t of e.changedTouches) if (t.identifier === dragId) dragId = null; });
     }
 
     const settingsEl = document.getElementById("settings");
-    const sensRange = document.getElementById("sens-range");
-    const sensVal = document.getElementById("sens-val");
+    const sensRange = document.getElementById("sens-range"), sensVal = document.getElementById("sens-val");
+    const scaleRange = document.getElementById("scale-range"), scaleVal = document.getElementById("scale-val");
+    const alphaRange = document.getElementById("alpha-range"), alphaVal = document.getElementById("alpha-val");
+    const dprRange = document.getElementById("dpr-range"), dprVal = document.getElementById("dpr-val");
     const fireAimToggle = document.getElementById("fire-aim-toggle");
-    sensRange.value = String(Math.round(lookSens * 10000));
-    sensVal.textContent = sensRange.value;
+
+    sensRange.value = String(Math.round(lookSens * 10000)); sensVal.textContent = sensRange.value;
+    scaleRange.value = String(Math.round(hudScale * 100)); scaleVal.textContent = scaleRange.value + "%";
+    alphaRange.value = String(Math.round(hudAlpha * 100)); alphaVal.textContent = alphaRange.value + "%";
+    dprRange.value = String(Math.round(renderDpr * 10)); dprVal.textContent = renderDpr.toFixed(1);
     fireAimToggle.checked = fireAimEnabled;
+
+    document.querySelectorAll(".s-tab").forEach((tab) => tab.addEventListener("click", () => {
+      document.querySelectorAll(".s-tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".s-pane").forEach((p) => p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("pane-" + tab.dataset.tab).classList.add("active");
+    }));
 
     const openSettings = () => settingsEl.classList.add("show");
     document.getElementById("open-settings-menu").addEventListener("click", openSettings);
     document.getElementById("set-btn").addEventListener("click", openSettings);
 
-    sensRange.addEventListener("input", () => {
-      sensVal.textContent = sensRange.value;
-      lookSens = Number(sensRange.value) / 10000;
-    });
-    fireAimToggle.addEventListener("change", () => {
-      fireAimEnabled = fireAimToggle.checked;
-    });
+    sensRange.addEventListener("input", () => { sensVal.textContent = sensRange.value; lookSens = Number(sensRange.value) / 10000; });
+    scaleRange.addEventListener("input", () => { scaleVal.textContent = scaleRange.value + "%"; hudScale = Number(scaleRange.value) / 100; applyHudStyle(); });
+    alphaRange.addEventListener("input", () => { alphaVal.textContent = alphaRange.value + "%"; hudAlpha = Number(alphaRange.value) / 100; applyHudStyle(); });
+    dprRange.addEventListener("input", () => { renderDpr = Number(dprRange.value) / 10; dprVal.textContent = renderDpr.toFixed(1); renderer.setPixelRatio(Math.min(devicePixelRatio, renderDpr)); });
+    fireAimToggle.addEventListener("change", () => { fireAimEnabled = fireAimToggle.checked; });
 
     document.getElementById("edit-hud-btn").addEventListener("click", () => {
-      editingHud = true;
-      settingsEl.classList.remove("show");
-      menuEl.classList.add("hide");
-      document.body.classList.add("edit-hud");
+      editingHud = true; settingsEl.classList.remove("show"); menuEl.classList.remove("show"); document.body.classList.add("edit-hud");
     });
-
     document.getElementById("done-edit-btn").addEventListener("click", () => {
-      editingHud = false;
-      document.body.classList.remove("edit-hud");
-      const out = {};
+      editingHud = false; document.body.classList.remove("edit-hud");
       for (const el of hudTargets) {
         const r = el.getBoundingClientRect();
-        out[el.id] = { left: Math.round(r.left) + "px", top: Math.round(r.top) + "px" };
+        savedLayout[el.id] = { left: Math.round(r.left) + "px", top: Math.max(66, Math.round(r.top)) + "px" };
       }
-      localStorage.setItem("ms_hud", JSON.stringify(out));
+      localStorage.setItem("ms_hud", JSON.stringify(savedLayout));
+      applyHudStyle();
     });
-
-    document.getElementById("reset-hud-btn").addEventListener("click", () => {
-      localStorage.removeItem("ms_hud");
-      location.reload();
-    });
-
+    document.getElementById("reset-hud-btn").addEventListener("click", () => { localStorage.removeItem("ms_hud"); location.reload(); });
     document.getElementById("close-settings").addEventListener("click", () => {
       localStorage.setItem("ms_sens", String(lookSens));
       localStorage.setItem("ms_fire_aim", fireAimEnabled ? "1" : "0");
+      localStorage.setItem("ms_scale", String(hudScale));
+      localStorage.setItem("ms_alpha", String(hudAlpha));
+      localStorage.setItem("ms_dpr", String(renderDpr));
       settingsEl.classList.remove("show");
     });
 
@@ -401,15 +440,11 @@
       const w = curW();
       if (mode === "bots" && w.ammo <= 0) { reloadW(); return; }
       if (mode === "bots") w.ammo--;
-      cd = w.rate; recoil = Math.min(0.26, recoil + w.kick);
-      pitch = Math.min(1.25, pitch + w.recoil);
+      cd = w.rate; recoil = Math.min(0.26, recoil + w.kick); pitch = Math.min(1.25, pitch + w.recoil);
       flash.visible = true; flashT = 0.045; hud();
-
-      const dir = new THREE.Vector3((Math.random() - 0.5) * w.spread, (Math.random() - 0.5) * w.spread, -1)
-        .normalize().applyQuaternion(camera.quaternion);
+      const dir = new THREE.Vector3((Math.random() - 0.5) * w.spread, (Math.random() - 0.5) * w.spread, -1).normalize().applyQuaternion(camera.quaternion);
       ray.set(camera.position, dir); ray.far = 90;
-      const targets = bots.flatMap((b) => [b.hMesh, b.bMesh]);
-      const hits = ray.intersectObjects(targets, false);
+      const hits = ray.intersectObjects(bots.flatMap((b) => [b.hMesh, b.bMesh]), false);
       if (hits.length) {
         const bot = hits[0].object.userData.bot;
         if (bot) {
@@ -417,13 +452,8 @@
           hitEl.classList.add("on"); clearTimeout(hitId); hitId = setTimeout(() => hitEl.classList.remove("on"), 110);
           if (bot.hp <= 0) {
             kills++; scene.remove(bot.g); bots.splice(bots.indexOf(bot), 1); hud();
-            if (mode === "training") {
-              setTimeout(() => { if (!inMenu && mode === "training") spawnBots(); }, 600);
-            } else if (!bots.length) {
-              ended = true; holding = false; fireId = null;
-              ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`;
-              ovSub.textContent = `Киллы: ${kills}`; overlay.classList.add("show");
-            }
+            if (mode === "training") setTimeout(() => { if (!inMenu && mode === "training") spawnBots(); }, 600);
+            else if (!bots.length) { ended = true; holding = false; fireId = null; ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`; ovSub.textContent = `Киллы: ${kills}`; overlay.classList.add("show"); }
           }
         }
       }
@@ -433,9 +463,12 @@
     document.getElementById("jump").addEventListener("click", () => { if (grounded && !ended && !inMenu && !editingHud) { velY = 7.4; grounded = false; } });
     wAkBtn.addEventListener("click", () => switchW("ak"));
     wPistolBtn.addEventListener("click", () => switchW("pistol"));
-    document.getElementById("fs").addEventListener("click", async () => {
-      try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {}
-    });
+    const toggleFs = async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {} };
+    document.getElementById("fs").addEventListener("click", toggleFs);
+    document.getElementById("fs-menu").addEventListener("click", toggleFs);
+
+    trStatic.addEventListener("click", () => { trainMove = false; trStatic.classList.add("active"); trMove.classList.remove("active"); });
+    trMove.addEventListener("click", () => { trainMove = true; trMove.classList.add("active"); trStatic.classList.remove("active"); });
 
     function startRound(n) {
       round = n; hp = 100; ended = false; holding = false; fireId = null; reloading = false; clearTimeout(reloadId);
@@ -447,26 +480,16 @@
     document.getElementById("rst").addEventListener("click", () => { kills = 0; startRound(1); });
 
     const menuEl = document.getElementById("menu");
-    const playBtn = document.getElementById("play-btn");
-    const modeSel = document.getElementById("mode-select");
+    let selectedMode = "bots";
+    document.querySelectorAll(".mode-card").forEach((card) => card.addEventListener("click", () => {
+      document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("active"));
+      card.classList.add("active"); selectedMode = card.dataset.mode;
+    }));
+    document.getElementById("play-btn").addEventListener("click", () => { mode = selectedMode; inMenu = false; kills = 0; menuEl.classList.remove("show"); startRound(1); });
+    document.getElementById("menu-btn").addEventListener("click", () => { inMenu = true; ended = true; holding = false; fireId = null; overlay.classList.remove("show"); hud(); menuEl.classList.add("show"); });
 
-    playBtn.addEventListener("click", () => {
-      playBtn.style.display = "none";
-      modeSel.classList.add("show");
-    });
-
-    function startMode(m) {
-      mode = m; inMenu = false; kills = 0; menuEl.classList.add("hide"); startRound(1);
-    }
-
-    document.getElementById("mode-bots").addEventListener("click", () => startMode("bots"));
-    document.getElementById("mode-train").addEventListener("click", () => startMode("training"));
-
-    document.getElementById("menu-btn").addEventListener("click", () => {
-      inMenu = true; ended = true; holding = false; fireId = null;
-      overlay.classList.remove("show"); playBtn.style.display = "block";
-      modeSel.classList.remove("show"); menuEl.classList.remove("hide");
-    });
+    setLoad(100, "Готово");
+    setTimeout(() => { loader.classList.add("hide"); menuEl.classList.add("show"); }, 350);
 
     const clock = new THREE.Clock();
     spawnBots(); hud();
@@ -489,26 +512,26 @@
         collide(pPos, 0.65);
 
         for (const bot of bots) {
-          bot.tMove -= dt;
-          if (bot.tMove <= 0) { bot.dir *= -1; bot.tMove = 1.2 + Math.random() * 1.5; }
-          const toP = new THREE.Vector3(pPos.x - bot.g.position.x, 0, pPos.z - bot.g.position.z);
-          const dist = toP.length() || 0.001; toP.divideScalar(dist);
-          const st = new THREE.Vector3(-toP.z * bot.dir, 0, toP.x * bot.dir);
-          bot.g.position.addScaledVector(st, 2.8 * dt);
-          collide(bot.g.position, 0.72);
-          bot.g.lookAt(pPos.x, bot.g.position.y, pPos.z);
-
-          bot.tFire -= dt;
-          if (bot.tFire <= 0) {
-            bot.tFire = 1.1 + Math.random() * 0.8;
-            if (mode === "bots" && dist < 26 && Math.random() < 0.45) {
-              hp -= 8; hud();
-              if (hp <= 0 && !ended) {
-                hp = 0; ended = true; holding = false; fireId = null;
-                ovTitle.textContent = "ТЫ ПОГИБ"; ovSub.textContent = `Раунд ${round} | Киллы: ${kills}`;
-                overlay.classList.add("show");
+          const canMove = mode === "bots" || trainMove;
+          if (canMove) {
+            bot.tMove -= dt;
+            if (bot.tMove <= 0) { bot.dir *= -1; bot.tMove = 1.2 + Math.random() * 1.5; }
+            const toP = new THREE.Vector3(pPos.x - bot.g.position.x, 0, pPos.z - bot.g.position.z);
+            const dist = toP.length() || 0.001; toP.divideScalar(dist);
+            const st = new THREE.Vector3(-toP.z * bot.dir, 0, toP.x * bot.dir);
+            bot.g.position.addScaledVector(st, 2.8 * dt);
+            collide(bot.g.position, 0.72);
+            bot.g.lookAt(pPos.x, bot.g.position.y, pPos.z);
+            bot.tFire -= dt;
+            if (bot.tFire <= 0) {
+              bot.tFire = 1.1 + Math.random() * 0.8;
+              if (mode === "bots" && dist < 26 && Math.random() < 0.45) {
+                hp -= 8; hud();
+                if (hp <= 0 && !ended) { hp = 0; ended = true; holding = false; fireId = null; ovTitle.textContent = "ТЫ ПОГИБ"; ovSub.textContent = `Раунд ${round} | Киллы: ${kills}`; overlay.classList.add("show"); }
               }
             }
+          } else {
+            bot.g.lookAt(pPos.x, bot.g.position.y, pPos.z);
           }
         }
       }
