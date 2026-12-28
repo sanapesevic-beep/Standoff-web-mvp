@@ -23,12 +23,27 @@
     #reload { position: fixed; right: 124px; bottom: 50px; width: 54px; height: 54px; border-radius: 14px; border: 1px solid rgba(225,0,255,.4); background: rgba(20,12,36,.82); color: #fff; font-weight: 800; pointer-events: auto; }
     #jump { position: fixed; right: 36px; bottom: 130px; width: 62px; height: 40px; border-radius: 11px; border: 1px solid rgba(225,0,255,.4); background: rgba(20,12,36,.82); color: #fff; font-size: 11px; font-weight: 700; pointer-events: auto; }
     #err { position: fixed; left: 10px; right: 10px; bottom: 175px; background: rgba(140,0,50,.92); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 12px; display: none; z-index: 50; }
+    #menu { position: fixed; inset: 0; background: rgba(10,6,18,.92); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; z-index: 60; }
+    #menu.hide { display: none; }
+    #menu h1 { margin: 0 0 8px; font-size: 30px; color: #e100ff; letter-spacing: 1px; }
+    .m-btn { width: 230px; padding: 14px; border: 1px solid rgba(225,0,255,.5); border-radius: 12px; background: linear-gradient(135deg,#9d00ff,#e100ff); color: #fff; font-size: 16px; font-weight: 800; }
+    .m-btn.sec { background: rgba(25,14,45,.92); }
+    #mode-select { display: none; flex-direction: column; gap: 10px; align-items: center; }
+    #mode-select.show { display: flex; }
     #overlay { position: fixed; inset: 0; background: rgba(10,6,18,.84); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 40; pointer-events: auto; }
     #overlay.show { display: flex; }
     #next-btn { padding: 12px 22px; border: 0; border-radius: 12px; background: linear-gradient(135deg,#9d00ff,#e100ff); color: #fff; font-weight: 800; }
   </style>
 </head>
 <body>
+  <div id="menu">
+    <h1>MAGMASTRIKE 3D</h1>
+    <button id="play-btn" class="m-btn">ИГРАТЬ</button>
+    <div id="mode-select">
+      <button id="mode-bots" class="m-btn">ПРОТИВ БОТОВ</button>
+      <button id="mode-train" class="m-btn sec">ТРЕНИРОВКА</button>
+    </div>
+  </div>
   <div id="err"></div>
   <div id="hud">
     <div id="top">
@@ -37,6 +52,7 @@
       <div style="display:flex;gap:6px">
         <button id="fs" class="btn">FS</button>
         <button id="rst" class="btn">RST</button>
+        <button id="menu-btn" class="btn">МЕНЮ</button>
       </div>
     </div>
     <div id="weapons">
@@ -115,7 +131,8 @@
       pistol: { name: "G22", mag: 15, ammo: 15, dmg: 45, rate: 0.22, spread: 0.01, recoil: 0.015, kick: 0.08, reload: 850, auto: false, color: 0xe100ff }
     };
     let wKey = "ak", reloading = false, reloadId = null, cd = 0, recoil = 0, flashT = 0;
-    let yaw = 0, pitch = 0, velY = 0, grounded = true, hp = 100, kills = 0, round = 1, ended = false;
+    let yaw = 0, pitch = 0, velY = 0, grounded = true, hp = 100, kills = 0, round = 1, ended = true;
+    let inMenu = true, mode = "bots";
     const eye = 1.72, pPos = new THREE.Vector3(0, eye, 11), move = { x: 0, y: 0 };
 
     const hpEl = document.getElementById("hp"), roundEl = document.getElementById("round"), killsEl = document.getElementById("kills");
@@ -127,23 +144,23 @@
     function hud() {
       const w = curW();
       hpEl.textContent = Math.max(0, Math.round(hp));
-      roundEl.textContent = round;
+      roundEl.textContent = mode === "training" ? "ТР" : round;
       killsEl.textContent = kills;
       wnameEl.textContent = w.name;
-      ammoEl.textContent = reloading ? "..." : `${w.ammo}/${w.mag}`;
+      ammoEl.textContent = reloading ? "..." : (mode === "training" ? "∞" : `${w.ammo}/${w.mag}`);
       wAkBtn.classList.toggle("active", wKey === "ak");
       wPistolBtn.classList.toggle("active", wKey === "pistol");
       barrel.material.color.setHex(w.color);
     }
 
     function switchW(k) {
-      if (k === wKey || ended) return;
+      if (k === wKey || ended || inMenu) return;
       clearTimeout(reloadId); reloading = false; wKey = k; cd = 0.08; hud();
     }
 
     function reloadW() {
       const w = curW();
-      if (reloading || ended || w.ammo >= w.mag) return;
+      if (reloading || ended || inMenu || mode === "training" || w.ammo >= w.mag) return;
       reloading = true; hud();
       reloadId = setTimeout(() => { w.ammo = w.mag; reloading = false; hud(); }, w.reload);
     }
@@ -153,10 +170,10 @@
     function spawnBots() {
       for (const b of bots) scene.remove(b.g);
       bots.length = 0;
-      const n = Math.min(5, 3 + Math.floor(round / 2));
+      const n = mode === "training" ? 4 : Math.min(5, 3 + Math.floor(round / 2));
       for (let i = 0; i < n; i++) {
         const g = new THREE.Group();
-        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,0.7), new THREE.MeshStandardMaterial({ color: 0xff3b7f }));
+        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05,1.55,0.7), new THREE.MeshStandardMaterial({ color: mode === "training" ? 0x38f2af : 0xff3b7f }));
         bMesh.position.y = 0.85;
         const hMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6,0.6,0.6), new THREE.MeshStandardMaterial({ color: 0xff9ec2 }));
         hMesh.position.y = 1.95; hMesh.userData.head = true;
@@ -225,10 +242,11 @@
     const ray = new THREE.Raycaster();
     let holding = false, hitId = null;
     function shoot() {
-      if (ended || reloading || cd > 0) return;
+      if (ended || inMenu || reloading || cd > 0) return;
       const w = curW();
-      if (w.ammo <= 0) { reloadW(); return; }
-      w.ammo--; cd = w.rate; recoil = Math.min(0.26, recoil + w.kick);
+      if (mode === "bots" && w.ammo <= 0) { reloadW(); return; }
+      if (mode === "bots") w.ammo--;
+      cd = w.rate; recoil = Math.min(0.26, recoil + w.kick);
       pitch = Math.min(1.25, pitch + w.recoil);
       flash.visible = true; flashT = 0.045; hud();
 
@@ -244,7 +262,9 @@
           hitEl.classList.add("on"); clearTimeout(hitId); hitId = setTimeout(() => hitEl.classList.remove("on"), 110);
           if (bot.hp <= 0) {
             kills++; scene.remove(bot.g); bots.splice(bots.indexOf(bot), 1); hud();
-            if (!bots.length) {
+            if (mode === "training") {
+              setTimeout(() => { if (!inMenu && mode === "training") spawnBots(); }, 600);
+            } else if (!bots.length) {
               ended = true; holding = false;
               ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`;
               ovSub.textContent = `Киллы: ${kills}`; overlay.classList.add("show");
@@ -258,7 +278,7 @@
     const stopFire = () => { holding = false; };
     window.addEventListener("pointerup", stopFire); window.addEventListener("pointercancel", stopFire);
     document.getElementById("reload").addEventListener("click", reloadW);
-    document.getElementById("jump").addEventListener("click", () => { if (grounded && !ended) { velY = 7.4; grounded = false; } });
+    document.getElementById("jump").addEventListener("click", () => { if (grounded && !ended && !inMenu) { velY = 7.4; grounded = false; } });
     wAkBtn.addEventListener("click", () => switchW("ak"));
     wPistolBtn.addEventListener("click", () => switchW("pistol"));
     document.getElementById("fs").addEventListener("click", async () => {
@@ -274,6 +294,36 @@
     document.getElementById("next-btn").addEventListener("click", () => startRound(round + 1));
     document.getElementById("rst").addEventListener("click", () => { kills = 0; startRound(1); });
 
+    const menuEl = document.getElementById("menu");
+    const playBtn = document.getElementById("play-btn");
+    const modeSel = document.getElementById("mode-select");
+
+    playBtn.addEventListener("click", () => {
+      playBtn.style.display = "none";
+      modeSel.classList.add("show");
+    });
+
+    function startMode(m) {
+      mode = m;
+      inMenu = false;
+      kills = 0;
+      menuEl.classList.add("hide");
+      startRound(1);
+    }
+
+    document.getElementById("mode-bots").addEventListener("click", () => startMode("bots"));
+    document.getElementById("mode-train").addEventListener("click", () => startMode("training"));
+
+    document.getElementById("menu-btn").addEventListener("click", () => {
+      inMenu = true;
+      ended = true;
+      holding = false;
+      overlay.classList.remove("show");
+      playBtn.style.display = "block";
+      modeSel.classList.remove("show");
+      menuEl.classList.remove("hide");
+    });
+
     const clock = new THREE.Clock();
     spawnBots(); hud();
 
@@ -283,9 +333,9 @@
       if (cd > 0) cd -= dt;
       if (flashT > 0 && (flashT -= dt) <= 0) flash.visible = false;
       recoil = Math.max(0, recoil - dt * 0.75);
-      if (holding && curW().auto && !ended) shoot();
+      if (holding && curW().auto && !ended && !inMenu) shoot();
 
-      if (!ended) {
+      if (!ended && !inMenu) {
         const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
         const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
         pPos.addScaledVector(fwd, -move.y * 7.5 * dt);
@@ -307,7 +357,7 @@
           bot.tFire -= dt;
           if (bot.tFire <= 0) {
             bot.tFire = 1.1 + Math.random() * 0.8;
-            if (dist < 26 && Math.random() < 0.45) {
+            if (mode === "bots" && dist < 26 && Math.random() < 0.45) {
               hp -= 8; hud();
               if (hp <= 0 && !ended) {
                 hp = 0; ended = true; holding = false;
@@ -323,7 +373,8 @@
       camera.rotation.order = "YXZ"; camera.rotation.y = yaw; camera.rotation.x = pitch;
       gunGroup.position.set(0.28, -0.25, -0.52 + recoil);
       gunGroup.rotation.x = recoil * 0.45;
-      renderer.render(scene, camera);
+      renderer.render
+      (scene, camera);
     }
     loop();
 
