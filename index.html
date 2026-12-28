@@ -8,7 +8,6 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0d12; color: #eef2f7; font-family: system-ui, -apple-system, sans-serif; touch-action: none; }
 
-    /* Загрузка в стиле SO2 */
     #loader { position: fixed; inset: 0; background: linear-gradient(160deg, #0b0e14 0%, #151b26 55%, #0c1018 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 100; transition: opacity .35s; }
     #loader.hide { opacity: 0; pointer-events: none; }
     .l-logo { font-size: 32px; font-weight: 900; letter-spacing: 5px; color: #fff; text-transform: uppercase; }
@@ -18,50 +17,52 @@
     #l-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff6a00, #ffae42); transition: width .15s linear; }
     #l-txt { font-size: 11px; color: #9aa7ba; letter-spacing: 1px; }
 
-    /* Лобби */
-    #menu { position: fixed; inset: 0; background: linear-gradient(125deg, rgba(10,13,19,.94) 0%, rgba(18,24,35,.82) 100%); display: none; flex-direction: column; justify-content: space-between; padding: 16px 20px; z-index: 60; }
+    #menu { position: fixed; inset: 0; background: #0d1118; display: none; flex-direction: column; justify-content: space-between; padding: 16px 20px; z-index: 60; }
     #menu.show { display: flex; }
-    .m-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 10px; }
+    .m-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
     .m-brand { font-size: 20px; font-weight: 900; letter-spacing: 3px; color: #fff; }
     .m-brand span { color: #ff8c1a; }
     .m-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
     .mode-cards { display: flex; gap: 8px; flex-wrap: wrap; }
-    .mode-card { min-width: 155px; padding: 12px 14px; background: rgba(18,23,32,.9); border: 1px solid rgba(255,255,255,.14); border-left: 3px solid transparent; color: #cfd8e3; text-align: left; }
-    .mode-card.active { border-color: rgba(255,140,26,.65); border-left-color: #ff8c1a; background: rgba(34,42,56,.92); color: #fff; }
-    .mode-card b { display: block; font-size: 13px; letter-spacing: .8px; margin-bottom: 3px; }
+    .mode-card { min-width: 150px; padding: 11px 13px; background: rgba(18,23,32,.95); border: 1px solid rgba(255,255,255,.14); border-left: 3px solid transparent; color: #cfd8e3; text-align: left; }
+    .mode-card.active { border-color: rgba(255,140,26,.65); border-left-color: #ff8c1a; background: rgba(34,42,56,.96); color: #fff; }
+    .mode-card b { display: block; font-size: 13px; margin-bottom: 2px; }
     .mode-card span { font-size: 11px; color: #8c9bb0; }
-    .play-cta { min-width: 195px; padding: 15px 28px; border: 0; background: linear-gradient(135deg, #ff7a00, #ffb02e); color: #111; font-size: 17px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+    .play-cta { min-width: 190px; padding: 15px 26px; border: 0; background: linear-gradient(135deg, #ff7a00, #ffb02e); color: #111; font-size: 17px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 
-    /* Настройки */
-    #settings { position: fixed; inset: 0; background: rgba(9,12,17,.97); display: none; flex-direction: column; z-index: 70; padding: 14px 18px; gap: 12px; }
-    #settings.show { display: flex; }
-    .s-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 10px; }
+    #shop, #settings { position: fixed; inset: 0; background: #090c11; display: none; flex-direction: column; z-index: 75; padding: 14px 18px; gap: 12px; overflow-y: auto; }
+    #shop.show, #settings.show { display: flex; }
+    .s-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 10px; gap: 8px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; max-width: 780px; width: 100%; }
+    .w-card { background: #141a24; border: 1px solid rgba(255,255,255,.14); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .w-card.eq { border-color: #ff8c1a; }
+    .w-card b { font-size: 15px; color: #fff; }
+    .w-card small { color: #9aa7ba; font-size: 12px; }
+    .w-price { color: #ffae42; font-weight: 800; font-size: 13px; }
+
     .s-tabs { display: flex; gap: 6px; }
-    .s-tab { padding: 8px 14px; border: 1px solid rgba(255,255,255,.15); background: rgba(22,28,38,.9); color: #a7b4c6; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+    .s-tab { padding: 8px 14px; border: 1px solid rgba(255,255,255,.15); background: rgba(22,28,38,.9); color: #a7b4c6; font-size: 11px; font-weight: 800; }
     .s-tab.active { background: #ff8c1a; color: #111; border-color: #ff8c1a; }
     .s-pane { display: none; flex-direction: column; gap: 8px; max-width: 480px; width: 100%; }
     .s-pane.active { display: flex; }
     .s-row { background: rgba(22,28,38,.9); border: 1px solid rgba(255,255,255,.1); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; }
     .s-row input[type="range"] { width: 155px; accent-color: #ff8c1a; }
-    .s-btn { padding: 10px 14px; border: 1px solid rgba(255,255,255,.2); background: rgba(24,30,42,.95); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .8px; }
+    .s-btn { padding: 9px 13px; border: 1px solid rgba(255,255,255,.2); background: rgba(24,30,42,.95); color: #fff; font-size: 12px; font-weight: 800; }
     .s-btn.pri { background: #ff8c1a; color: #111; border-color: #ff8c1a; }
 
-    /* Полное скрытие HUD в меню/настройках */
-    body.in-menu #hud, body.in-settings #hud { display: none; }
+    body.in-menu #hud, body.in-menu #overlay, body.in-settings #hud, body.in-shop #hud { display: none !important; }
 
-    /* Боевой HUD */
     #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-    #top { position: fixed; top: 8px; left: 10px; right: 10px; height: 38px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .pill { background: rgba(12,16,23,.72); border: 1px solid rgba(255,255,255,.16); padding: 5px 10px; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+    #top { position: fixed; top: 8px; left: 10px; right: 10px; height: 38px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill { background: rgba(12,16,23,.78); border: 1px solid rgba(255,255,255,.16); padding: 5px 10px; font-size: 12px; font-weight: 800; }
     .val { color: #ff9c33; }
-    .btn { pointer-events: auto; background: rgba(15,20,28,.82); border: 1px solid rgba(255,255,255,.2); color: #eef2f7; padding: 6px 10px; font-size: 11px; font-weight: 800; letter-spacing: .6px; }
+    .btn { pointer-events: auto; background: rgba(15,20,28,.85); border: 1px solid rgba(255,255,255,.2); color: #eef2f7; padding: 6px 9px; font-size: 11px; font-weight: 800; }
     .btn.active { background: #ff8c1a; color: #111; border-color: #ff8c1a; }
     #train-bar { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); display: none; gap: 6px; pointer-events: auto; }
     #train-bar.show { display: flex; }
-    #weapons { position: fixed; right: 12px; top: 52px; display: flex; gap: 6px; }
+    #weapons { position: fixed; right: 12px; top: 52px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 280px; justify-content: flex-end; }
     #bot-stats { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; }
 
-    /* Прицел-крест SO2 */
     #cross { position: fixed; left: 50%; top: 50%; width: 16px; height: 16px; transform: translate(-50%,-50%); }
     #cross::before, #cross::after { content: ""; position: absolute; background: #38ff9c; }
     #cross::before { left: 7px; top: 0; width: 2px; height: 16px; }
@@ -69,18 +70,17 @@
     #hit { position: fixed; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%) rotate(45deg); border: 2px solid #ff4b4b; opacity: 0; transition: opacity .08s; }
     #hit.on { opacity: 1; }
 
-    /* Кнопки управления */
     .ctrl { position: fixed; pointer-events: auto; transform-origin: center center; }
     #stick { left: 26px; bottom: 26px; width: 116px; height: 116px; border-radius: 50%; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.28); }
     #knob { position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.32); border: 1px solid rgba(255,255,255,.55); }
-    #fire { right: 26px; bottom: 28px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,140,26,.9); background: rgba(255,140,26,.28); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .5px; }
+    #fire { right: 26px; bottom: 28px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,140,26,.9); background: rgba(255,140,26,.28); color: #fff; font-weight: 900; font-size: 12px; }
     #reload { right: 122px; bottom: 48px; width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); background: rgba(15,20,28,.7); color: #fff; font-weight: 900; font-size: 14px; }
     #jump { right: 36px; bottom: 126px; width: 62px; height: 40px; border: 1.5px solid rgba(255,255,255,.35); background: rgba(15,20,28,.7); color: #fff; font-size: 11px; font-weight: 800; }
 
     body.edit-hud .ctrl { outline: 2px dashed #38ff9c; }
     #edit-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: none; gap: 8px; z-index: 80; }
     body.edit-hud #edit-bar { display: flex; }
-    #overlay { position: fixed; inset: 0; background: rgba(9,12,17,.88); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 40; pointer-events: auto; }
+    #overlay { position: fixed; inset: 0; background: rgba(9,12,17,.9); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 40; pointer-events: auto; }
     #overlay.show { display: flex; }
     #err { position: fixed; left: 10px; right: 10px; bottom: 180px; background: rgba(150,20,20,.94); color: #fff; padding: 8px 10px; font-size: 12px; display: none; z-index: 90; }
   </style>
@@ -96,7 +96,9 @@
   <div id="menu">
     <div class="m-top">
       <div class="m-brand">MAGMA<span>STRIKE</span></div>
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="pill">МОНЕТЫ <span id="coins-menu" class="val">150</span></div>
+        <button id="open-shop-menu" class="btn active">МАГАЗИН</button>
         <button id="open-settings-menu" class="btn">НАСТРОЙКИ</button>
         <button id="fs-menu" class="btn">FS</button>
       </div>
@@ -108,6 +110,17 @@
       </div>
       <button id="play-btn" class="play-cta">ИГРАТЬ</button>
     </div>
+  </div>
+
+  <div id="shop">
+    <div class="s-head">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="font-size:17px;font-weight:900;color:#ff8c1a">МАГАЗИН ОРУЖИЯ</div>
+        <div class="pill">МОНЕТЫ <span id="coins-shop" class="val">150</span></div>
+      </div>
+      <button id="close-shop" class="s-btn pri">НАЗАД</button>
+    </div>
+    <div id="shop-grid" class="shop-grid"></div>
   </div>
 
   <div id="settings">
@@ -142,10 +155,11 @@
 
   <div id="hud">
     <div id="top">
-      <div class="pill">РАУНД <span id="round" class="val">1</span> | КИЛЛЫ <span id="kills" class="val">0</span></div>
+      <div class="pill">РАУНД <span id="round" class="val">1</span> | КИЛЛЫ <span id="kills" class="val">0</span> | <span id="coins-hud" class="val">150</span>$</div>
       <div style="display:flex;gap:6px">
         <button id="fs" class="btn">FS</button>
         <button id="rst" class="btn">RST</button>
+        <button id="shop-btn" class="btn">ШОП</button>
         <button id="set-btn" class="btn">НАСТР</button>
         <button id="menu-btn" class="btn">МЕНЮ</button>
       </div>
@@ -154,10 +168,7 @@
       <button id="tr-static" class="btn active">СТАТИЧНЫЕ</button>
       <button id="tr-move" class="btn">ПОДВИЖНЫЕ</button>
     </div>
-    <div id="weapons">
-      <button id="w-ak" class="btn active">1 · AK-12</button>
-      <button id="w-pistol" class="btn">2 · G22</button>
-    </div>
+    <div id="weapons"></div>
     <div id="bot-stats">
       <div class="pill">HP <span id="hp" class="val">100</span></div>
       <div class="pill"><span id="wname">AK-12</span> <span id="ammo" class="val">30/30</span></div>
@@ -219,9 +230,13 @@
     const flash = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,8), new THREE.MeshBasicMaterial({ color: 0xffc15e })); flash.position.set(0, 0.03, -0.52); flash.visible = false;
     gunGroup.add(body, barrel, flash); camera.add(gunGroup); scene.add(camera);
         const weapons = {
-      ak: { name: "AK-12", mag: 30, ammo: 30, dmg: 34, rate: 0.12, spread: 0.025, recoil: 0.02, kick: 0.11, reload: 1100, auto: true, color: 0xff8c1a },
-      pistol: { name: "G22", mag: 15, ammo: 15, dmg: 45, rate: 0.22, spread: 0.01, recoil: 0.015, kick: 0.08, reload: 850, auto: false, color: 0xffb35c }
+      ak: { name: "AK-12", mag: 30, ammo: 30, dmg: 34, headMult: 1.8, rate: 0.12, spread: 0.025, recoil: 0.02, kick: 0.11, reload: 1100, auto: true, color: 0xff8c1a, price: 0, desc: "30 патр · 34 тело / 61 голова" },
+      pistol: { name: "G22", mag: 15, ammo: 15, dmg: 45, headMult: 1.8, rate: 0.22, spread: 0.01, recoil: 0.015, kick: 0.08, reload: 850, auto: false, color: 0xffb35c, price: 0, desc: "15 патр · 45 тело / 81 голова" },
+      minigun: { name: "MINIGUN", mag: 100, ammo: 100, dmg: 5, headMult: 4, rate: 0.055, spread: 0.045, recoil: 0.008, kick: 0.04, reload: 2200, auto: true, color: 0x38ff9c, price: 100, desc: "100 патр · 5 тело / 20 голова" }
     };
+
+    let coins = Number(localStorage.getItem("ms_coins") || 150);
+    let owned = JSON.parse(localStorage.getItem("ms_owned") || '["ak","pistol"]');
     let wKey = "ak", reloading = false, reloadId = null, cd = 0, recoil = 0, flashT = 0;
     let yaw = 0, pitch = 0, velY = 0, grounded = true, hp = 100, kills = 0, round = 1, ended = true;
     let inMenu = true, mode = "bots", trainMove = false;
@@ -229,11 +244,53 @@
 
     const hpEl = document.getElementById("hp"), roundEl = document.getElementById("round"), killsEl = document.getElementById("kills");
     const wnameEl = document.getElementById("wname"), ammoEl = document.getElementById("ammo"), hitEl = document.getElementById("hit");
-    const wAkBtn = document.getElementById("w-ak"), wPistolBtn = document.getElementById("w-pistol"), fireBtn = document.getElementById("fire");
+    const weaponsBar = document.getElementById("weapons"), fireBtn = document.getElementById("fire");
     const overlay = document.getElementById("overlay"), ovTitle = document.getElementById("ov-title"), ovSub = document.getElementById("ov-sub");
     const trainBar = document.getElementById("train-bar"), trStatic = document.getElementById("tr-static"), trMove = document.getElementById("tr-move");
+    const coinsMenu = document.getElementById("coins-menu"), coinsShop = document.getElementById("coins-shop"), coinsHud = document.getElementById("coins-hud");
+    const shopEl = document.getElementById("shop"), shopGrid = document.getElementById("shop-grid");
 
     const curW = () => weapons[wKey];
+    const saveEcon = () => {
+      localStorage.setItem("ms_coins", String(coins));
+      localStorage.setItem("ms_owned", JSON.stringify(owned));
+      coinsMenu.textContent = coins; coinsShop.textContent = coins; coinsHud.textContent = coins;
+    };
+
+    function renderWeaponButtons() {
+      weaponsBar.innerHTML = "";
+      const list = mode === "training" ? Object.keys(weapons) : owned;
+      list.forEach((k, i) => {
+        const b = document.createElement("button");
+        b.className = "btn" + (k === wKey ? " active" : "");
+        b.textContent = `${i + 1} · ${weapons[k].name}`;
+        b.addEventListener("click", () => switchW(k));
+        weaponsBar.appendChild(b);
+      });
+    }
+
+    function renderShop() {
+      shopGrid.innerHTML = "";
+      for (const [k, w] of Object.entries(weapons)) {
+        const has = owned.includes(k);
+        const card = document.createElement("div");
+        card.className = "w-card" + (wKey === k ? " eq" : "");
+        card.innerHTML = `<b>${w.name}</b><small>${w.desc}</small><div class="w-price">${has ? "КУПЛЕНО" : w.price + " монет"}</div>`;
+        const btn = document.createElement("button");
+        btn.className = "s-btn" + (has && wKey !== k ? " pri" : (!has && coins >= w.price ? " pri" : ""));
+        btn.textContent = has ? (wKey === k ? "В РУКАХ" : "ВЫБРАТЬ") : "КУПИТЬ";
+        btn.addEventListener("click", () => {
+          if (has) { wKey = k; hud(); renderShop(); return; }
+          if (coins >= w.price) {
+            coins -= w.price; owned.push(k); wKey = k;
+            saveEcon(); hud(); renderShop();
+          }
+        });
+        card.appendChild(btn);
+        shopGrid.appendChild(card);
+      }
+    }
+
     function hud() {
       const w = curW();
       hpEl.textContent = Math.max(0, Math.round(hp));
@@ -241,14 +298,15 @@
       killsEl.textContent = kills;
       wnameEl.textContent = w.name;
       ammoEl.textContent = reloading ? "..." : (mode === "training" ? "∞" : `${w.ammo}/${w.mag}`);
-      wAkBtn.classList.toggle("active", wKey === "ak");
-      wPistolBtn.classList.toggle("active", wKey === "pistol");
       barrel.material.color.setHex(w.color);
       trainBar.classList.toggle("show", mode === "training" && !inMenu && !editingHud);
+      renderWeaponButtons();
+      saveEcon();
     }
 
     function switchW(k) {
       if (k === wKey || ended || inMenu || editingHud) return;
+      if (mode !== "training" && !owned.includes(k)) return;
       clearTimeout(reloadId); reloading = false; wKey = k; cd = 0.08; hud();
     }
 
@@ -418,8 +476,12 @@
     }));
 
     const openSettings = () => { settingsEl.classList.add("show"); document.body.classList.add("in-settings"); };
+    const openShop = () => { renderShop(); shopEl.classList.add("show"); document.body.classList.add("in-shop"); };
     document.getElementById("open-settings-menu").addEventListener("click", openSettings);
     document.getElementById("set-btn").addEventListener("click", openSettings);
+    document.getElementById("open-shop-menu").addEventListener("click", openShop);
+    document.getElementById("shop-btn").addEventListener("click", openShop);
+    document.getElementById("close-shop").addEventListener("click", () => { shopEl.classList.remove("show"); document.body.classList.remove("in-shop"); hud(); });
 
     sensRange.addEventListener("input", () => { sensVal.textContent = sensRange.value; lookSens = Number(sensRange.value) / 10000; });
     scaleRange.addEventListener("input", () => { scaleVal.textContent = scaleRange.value + "%"; hudScale = Number(scaleRange.value) / 100; applyHudStyle(); });
@@ -430,8 +492,7 @@
     document.getElementById("edit-hud-btn").addEventListener("click", () => {
       editingHud = true;
       settingsEl.classList.remove("show");
-      document.body.classList.remove("in-settings");
-      document.body.classList.remove("in-menu");
+      document.body.classList.remove("in-settings", "in-menu");
       menuEl.classList.remove("show");
       document.body.classList.add("edit-hud");
       trainBar.classList.remove("show");
@@ -473,12 +534,13 @@
       if (hits.length) {
         const bot = hits[0].object.userData.bot;
         if (bot) {
-          bot.hp -= w.dmg * (hits[0].object.userData.head ? 1.8 : 1);
+          bot.hp -= w.dmg * (hits[0].object.userData.head ? w.headMult : 1);
           hitEl.classList.add("on"); clearTimeout(hitId); hitId = setTimeout(() => hitEl.classList.remove("on"), 110);
           if (bot.hp <= 0) {
-            kills++; scene.remove(bot.g); bots.splice(bots.indexOf(bot), 1); hud();
+            kills++; if (mode === "bots") coins += 15;
+            scene.remove(bot.g); bots.splice(bots.indexOf(bot), 1); hud();
             if (mode === "training") setTimeout(() => { if (!inMenu && mode === "training") spawnBots(); }, 600);
-            else if (!bots.length) { ended = true; holding = false; fireId = null; ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`; ovSub.textContent = `Киллы: ${kills}`; overlay.classList.add("show"); }
+            else if (!bots.length) { ended = true; holding = false; fireId = null; ovTitle.textContent = `РАУНД ${round} ВЫИГРАН`; ovSub.textContent = `Киллы: ${kills} | Монеты: ${coins}`; overlay.classList.add("show"); }
           }
         }
       }
@@ -486,8 +548,6 @@
 
     document.getElementById("reload").addEventListener("click", reloadW);
     document.getElementById("jump").addEventListener("click", () => { if (grounded && !ended && !inMenu && !editingHud) { velY = 7.4; grounded = false; } });
-    wAkBtn.addEventListener("click", () => switchW("ak"));
-    wPistolBtn.addEventListener("click", () => switchW("pistol"));
     const toggleFs = async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {} };
     document.getElementById("fs").addEventListener("click", toggleFs);
     document.getElementById("fs-menu").addEventListener("click", toggleFs);
@@ -497,7 +557,7 @@
 
     function startRound(n) {
       round = n; hp = 100; ended = false; holding = false; fireId = null; reloading = false; clearTimeout(reloadId);
-      weapons.ak.ammo = weapons.ak.mag; weapons.pistol.ammo = weapons.pistol.mag;
+      for (const k in weapons) weapons[k].ammo = weapons[k].mag;
       pPos.set(0, eye, 11); velY = 0; grounded = true; yaw = 0; pitch = 0;
       overlay.classList.remove("show"); spawnBots(); hud();
     }
@@ -512,6 +572,7 @@
     }));
     document.getElementById("play-btn").addEventListener("click", () => {
       mode = selectedMode; inMenu = false; kills = 0;
+      if (mode !== "training" && !owned.includes(wKey)) wKey = "ak";
       menuEl.classList.remove("show"); document.body.classList.remove("in-menu");
       startRound(1);
     });
@@ -529,7 +590,7 @@
 
     function loop() {
       requestAnimationFrame(loop);
-      const dt = Math.min(clock.getDelta(), 0.05);
+            const dt = Math.min(clock.getDelta(), 0.05);
       if (cd > 0) cd -= dt;
       if (flashT > 0 && (flashT -= dt) <= 0) flash.visible = false;
       recoil = Math.max(0, recoil - dt * 0.75);
